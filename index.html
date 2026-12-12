@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="الصندوق">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f766e'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white'>ص</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f766e'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white'>ص</text></svg>">
+  <meta charset="UTF-8">
+  <title>الصندوق</title>
+  <style>
+    :root {
+      --primary: #0f766e; --primary-dark: #115e59; --bg: #f1f5f9; --card: #ffffff;
+      --text: #1e293b; --muted: #64748b; --danger: #dc2626; --warn: #d97706; --ok: #15803d;
+      --font-scale: 1.08; --nav-icon-size: 22px;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; font-size: calc(15px * var(--font-scale)); line-height: 1.5; }
+    .container { max-width: 660px; margin: auto; padding: 14px; }
+    .card { background: var(--card); border-radius: 14px; padding: 15px; margin-bottom: 13px; box-shadow: 0 1px 4px rgba(15,23,42,0.06); }
+    .header-card { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; text-align: center; position: relative; padding-top: 46px; }
+    .balance-big { font-size: calc(2.1rem * var(--font-scale)); font-weight: 800; margin: 4px 0; letter-spacing: -0.5px; }
+    .sub-stats { display: flex; justify-content: space-around; font-size: calc(12.5px * var(--font-scale)); opacity: 0.96; margin-top: 8px; flex-wrap: wrap; gap: 6px; background: rgba(0,0,0,0.14); padding: 8px 10px; border-radius: 10px; }
+    input, select, button { width: 100%; padding: 12px 13px; margin-top: 8px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: calc(14.5px * var(--font-scale)); }
+    button { background: var(--primary); color: white; border: none; font-weight: 700; cursor: pointer; transition: opacity 0.15s; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.secondary { background: #475569; }
+    button.warn { background: var(--warn); }
+    button.danger { background: var(--danger); }
+    button.ok { background: var(--ok); }
+    button.ghost { background: #f1f5f9; color: var(--text); border: 1px solid #cbd5e1; }
+    .top-icon-btn { position: absolute; top: 10px; width: auto; padding: 7px 11px; font-size: calc(12.5px * var(--font-scale)); background: rgba(255,255,255,0.22); color: white; margin: 0; border-radius: 10px; display: inline-flex; align-items: center; gap: 5px; z-index: 5; }
+    .logout-btn { left: 10px; }
+    .bell-btn { right: 10px; }
+    .scale-btn { right: 76px; }
+    .bell-badge { background: #ef4444; color: white; border-radius: 999px; padding: 1px 6px; font-size: 11px; font-weight: 800; }
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .quick-btn { margin: 0; padding: 12px 5px; font-size: calc(13px * var(--font-scale)); display: flex; flex-direction: column; align-items: center; gap: 5px; border-radius: 12px; background: white; color: var(--text); border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .quick-btn span.ico { font-size: calc(20px * var(--font-scale)); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seg-choice { margin: 0; background: #f1f5f9; color: var(--text); border: 1.5px solid #cbd5e1; }
+    .seg-choice.active-choice { background: var(--primary); color: white; border-color: var(--primary); }
+    .guide-box { background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; border-radius: 10px; padding: 10px 12px; font-size: calc(12.5px * var(--font-scale)); margin-top: 8px; line-height: 1.65; }
+    .cat-desc-box { background: #f0fdfa; border: 1px solid #99f6e4; color: #115e59; border-radius: 9px; padding: 9px 12px; font-size: calc(12.5px * var(--font-scale)); margin-top: 6px; line-height: 1.55; }
+    .help-hint { font-size: calc(12px * var(--font-scale)); color: #64748b; margin-top: 4px; line-height: 1.55; }
+    .cat-group { padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
+    .cat-group:last-child { border-bottom: none; }
+    .cat-item { padding: 2px 0; }
+    .cat-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .cat-desc { font-size: calc(12.5px * var(--font-scale)); color: #475569; margin-top: 3px; }
+    .children-wrap { margin-top: 7px; margin-right: 14px; padding-right: 10px; border-right: 2.5px solid #99f6e4; display: flex; flex-direction: column; gap: 6px; }
+    .sub-cat { background: #f8fafc; border-radius: 9px; padding: 8px 10px; border: 1px solid #f1f5f9; }
+    .fold-btn { display: inline-flex; align-items: center; gap: 4px; width: auto; margin: 4px 0 0; padding: 3px 9px; font-size: calc(11.5px * var(--font-scale)); border-radius: 999px; background: #e6fffa; color: #0f766e; border: 1px solid #99f6e4; font-weight: 700; }
+    .progress-track { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+    .badge { display: inline-block; background: #e2e8f0; color: #334155; padding: 2px 8px; border-radius: 6px; font-size: calc(11.5px * var(--font-scale)); margin-top: 3px; margin-left: 4px; }
+    .badge-res { background: #fef3c7; color: #92400e; }
+    .badge-off { background: #fee2e2; color: #991b1b; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .cat-note { font-size: calc(11.5px * var(--font-scale)); color: #64748b; margin-top: 4px; }
+    .notif-box { padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; background: #f8fafc; border-right: 3px solid #94a3b8; }
+    .notif-unread { background: #f0fdfa; border-right-color: var(--primary); }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; border-top: 1px solid #e2e8f0; max-width: 660px; margin: auto; z-index: 20; }
+    .nav button { background: none; color: var(--muted); margin: 0; border-radius: 0; font-size: calc(12px * var(--font-scale)); padding: 9px 2px; display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; }
+    .nav button span.nav-ico { font-size: var(--nav-icon-size); line-height: 1.1; }
+    .nav button.active { color: var(--primary); border-top: 3px solid var(--primary); }
+    .nav-pill { position: absolute; top: 3px; left: 16%; background: var(--danger); color: white; font-size: 11px; border-radius: 999px; padding: 0 6px; }
+    .hidden { display: none !important; }
+    .msg { padding: 10px 12px; border-radius: 10px; margin-top: 10px; background: #fef3c7; color: #92400e; font-size: calc(13px * var(--font-scale)); }
+    .msg-ok { background: #dcfce7; color: #166534; }
+    .msg-err { background: #fee2e2; color: #991b1b; }
+    .summary-box { background: #f0fdfa; border: 1px solid #99f6e4; color: #115e59; padding: 9px 11px; border-radius: 10px; font-size: calc(12.5px * var(--font-scale)); margin-top: 8px; }
+    .feed-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #f1f5f9; gap: 8px; font-size: calc(13.5px * var(--font-scale)); }
+    .feed-row:last-child { border-bottom: none; }
+    .link-btn { background: none; color: var(--primary); border: none; padding: 6px 0; margin-top: 6px; font-size: calc(13.5px * var(--font-scale)); text-decoration: underline; width: auto; }
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.48); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+    .sheet-panel { background: white; width: 100%; max-width: 660px; max-height: 88vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 16px; box-shadow: 0 -4px 20px rgba(0,0,0,0.16); }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+    .close-x { width: auto; margin: 0; padding: 6px 11px; background: #f1f5f9; color: var(--text); font-size: calc(13px * var(--font-scale)); }
+    h3 { font-size: calc(16px * var(--font-scale)); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- شاشة الدخول -->
+  <div id="loginView" class="card" style="margin-top: 28px;">
+    <h2 style="text-align:center; color:var(--primary); margin-top:0;">الصندوق</h2>
+    <div id="loginFormBox">
+      <input type="email" id="loginEmail" placeholder="البريد" onkeydown="if(event.key==='Enter') doLogin()">
+      <input type="password" id="loginPin" placeholder="الرمز" inputmode="numeric" onkeydown="if(event.key==='Enter') doLogin()">
+      <button id="loginBtn" onclick="doLogin()">دخول</button>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="link-btn" onclick="openAuthPanel('reset')">تغيير الرمز</button>
+        <button type="button" class="link-btn" onclick="openAuthPanel('signup')">حساب جديد</button>
+      </div>
+      <div id="loginMsg" class="msg hidden"></div>
+    </div>
+    <div id="resetPinBox" class="hidden">
+      <h4 style="margin:0 0 6px;">تغيير الرمز</h4>
+      <input type="email" id="resetEmail" placeholder="البريد">
+      <button type="button" class="secondary" id="sendResetOtpBtn" onclick="doRequestResetOtp()">إرسال الرمز</button>
+      <div id="resetOtpStepBox" class="hidden" style="margin-top:10px;">
+        <input type="text" id="resetOtpCode" placeholder="رمز التحقق" inputmode="numeric">
+        <input type="password" id="resetNewPin" placeholder="الرمز الجديد" inputmode="numeric">
+        <button type="button" id="confirmResetPinBtn" onclick="doConfirmResetPin()">حفظ الرمز</button>
+      </div>
+      <button type="button" class="link-btn" onclick="openAuthPanel('login')">رجوع</button>
+      <div id="resetMsg" class="msg hidden"></div>
+    </div>
+    <div id="signupBox" class="hidden">
+      <h4 style="margin:0 0 6px;">حساب جديد</h4>
+      <input type="text" id="regName" placeholder="الاسم">
+      <input type="email" id="regEmail" placeholder="البريد">
+      <input type="password" id="regPin" placeholder="الرمز" inputmode="numeric">
+      <button type="button" class="secondary" id="sendSignupOtpBtn" onclick="doRequestSignupOtp()">إرسال الرمز</button>
+      <div id="signupOtpStepBox" class="hidden" style="margin-top:10px;">
+        <input type="text" id="signupOtpCode" placeholder="رمز التحقق" inputmode="numeric">
+        <button type="button" id="confirmSignupOtpBtn" onclick="doConfirmSignupOtp()">إرسال الطلب</button>
+      </div>
+      <button type="button" class="link-btn" onclick="openAuthPanel('login')">رجوع</button>
+      <div id="regMsg" class="msg hidden"></div>
+    </div>
+  </div>
+
+  <!-- التطبيق -->
+  <div id="appView" class="hidden">
+    <div class="card header-card">
+      <button type="button" class="top-icon-btn bell-btn" onclick="openNotificationsSheet()">
+        <span>🔔</span>
+        <span id="unreadNotifCount" class="bell-badge hidden">0</span>
+      </button>
+      <button type="button" class="top-icon-btn scale-btn" id="fontScaleBtn" onclick="cycleUserFontScale()">🔍 خط كبير</button>
+      <button type="button" class="top-icon-btn logout-btn" onclick="doLogout()">خروج</button>
+      <div style="opacity:0.94;"><span id="userName"></span> • وزنك <strong id="userWeightBadge">0%</strong></div>
+      <div class="balance-big"><span id="totalAvailable">0</span> دج</div>
+      <div style="opacity:0.92;">المتاح الآن</div>
+      <div class="sub-stats">
+        <span>الإجمالي: <strong id="totalBalance">0</strong></span>
+        <span>محجوز: <strong id="totalReserved">0</strong></span>
+        <span>مؤجل: <strong id="totalCommitments">0</strong></span>
+      </div>
+    </div>
+
+    <!-- أزرار الإجراءات السريعة -->
+    <div class="quick-grid">
+      <button type="button" class="quick-btn" onclick="openActionSheet('deposit')"><span class="ico">➕</span><span>إيداع</span></button>
+      <button type="button" class="quick-btn" onclick="openActionSheet('expense')"><span class="ico">💸</span><span>صرف / طلب توفير</span></button>
+      <button type="button" class="quick-btn" onclick="openActionSheet('loan')"><span class="ico">🤝</span><span>سلفة</span></button>
+    </div>
+
+    <!-- 1. الرئيسية -->
+    <div id="tabHome" class="tab">
+      <div id="homeApprovalsCard" class="card hidden">
+        <h3 style="margin:0 0 6px;">ينتظر موافقتك</h3>
+        <div id="homePendingList"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+          <h3 style="margin:0;">الأصناف</h3>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="toggleAllSubsBtn" class="ghost" style="width:auto; padding:5px 10px; margin:0;" onclick="toggleAllSubcategories()">فتح الفروع</button>
+            <button type="button" class="ghost" style="width:auto; padding:5px 10px; margin:0;" onclick="toggleCategoryDetails()">التفاصيل</button>
+          </div>
+        </div>
+        <div id="categoriesList" style="margin-top:6px;"></div>
+        <button type="button" class="ghost" style="margin-top:10px;" onclick="openActionSheet('suggest_cat')">💡 اقتراح صنف جديد للتصويت</button>
+      </div>
+    </div>
+
+    <!-- 2. العمليات (المؤجل + السجل الموحد) -->
+    <div id="tabOps" class="tab hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;">الإيداعات المؤجلة</h3>
+          <button type="button" style="width:auto; padding:6px 11px; margin:0;" onclick="openDepositWithKind('DEFERRED')">+ مؤجل</button>
+        </div>
+        <div id="commitmentsList" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;">سجل الحركات</h3>
+        <input type="text" id="ledgerSearchInput" placeholder="بحث بالاسم أو الصنف أو البيان..." oninput="renderLedgerFeed()">
+        <div id="ledgerFeedList" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- 3. الطلبات (التصويت + طلبات توفير المبالغ) -->
+    <div id="tabRequests" class="tab hidden">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">الموافقات (العتبة <span id="quorumLabel">60</span>%)</h3>
+        <div id="publicApprovalsList"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;">طلبات توفير المبالغ</h3>
+          <button type="button" class="ghost" style="width:auto; padding:6px 10px; margin:0;" onclick="openExpenseWithKind('NEED')">+ طلب توفير</button>
+        </div>
+        <div id="needsList" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- 4. السلف -->
+    <div id="tabLoans" class="tab hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;">السلف المفتوحة</h3>
+          <button type="button" style="width:auto; padding:6px 11px; margin:0;" onclick="openActionSheet('loan')">+ سلفة</button>
+        </div>
+        <div id="loansList" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;">سجل الإرجاع</h3>
+        <div id="repaymentsFeed"></div>
+      </div>
+    </div>
+
+    <!-- 5. الإدارة -->
+    <div id="tabAdmin" class="tab hidden">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">أوزان التصويت ونسبة الاعتماد</h3>
+        <div id="weightsSummaryList"></div>
+        <div class="grid-2" style="margin-top:8px;">
+          <input type="number" id="newQuorumInput" placeholder="النسبة الجديدة %" min="1" max="99">
+          <button type="button" id="reqQuorumBtn" onclick="submitQuorumChange()">طلب تعديل بالإجماع</button>
+        </div>
+        <div id="quorumMsg" class="msg hidden"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;">طلبات الحسابات</h3>
+        <div id="adminUserRequestsList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;">الأصناف والفروع</h3>
+        <input type="hidden" id="editCatId">
+        <input type="text" id="catNameInput" placeholder="اسم الصنف">
+        <input type="text" id="catDescInput" placeholder="وصف مختصر لما يغطيه هذا الصنف">
+        <select id="catParentInput"></select>
+        <div class="grid-2">
+          <input type="number" id="catPctInput" placeholder="النقاط" step="any" oninput="updateCatPctPreview()">
+          <input type="text" id="catPctPreview" placeholder="0%" readonly style="background:#f8fafc; color:#475569;">
+        </div>
+        <div class="grid-2">
+          <input type="number" id="catCapInput" placeholder="السقف (اختياري)" step="any">
+          <input type="number" id="catLimitInput" placeholder="حد الموافقة" step="any">
+        </div>
+        <select id="catActiveInput" onchange="updateCatPctPreview()">
+          <option value="TRUE">نشط</option>
+          <option value="FALSE">معطّل</option>
+        </select>
+        <div class="grid-2">
+          <button id="saveCatBtn" onclick="saveCategoryForm()">حفظ</button>
+          <button type="button" class="secondary" onclick="resetCategoryForm()">تفريغ</button>
+        </div>
+        <div id="catManageMsg" class="msg hidden"></div>
+        <div id="adminCatList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;">المحجوز</h3>
+        <div id="adminReservedList"></div>
+      </div>
+
+      <div class="card" id="adminTransferCard">
+        <h3 style="margin:0 0 6px;">تحويل</h3>
+        <select id="transFrom"></select>
+        <select id="transTo"></select>
+        <input type="number" id="transAmount" placeholder="المبلغ" step="any">
+        <input type="text" id="transReason" placeholder="السبب">
+        <button id="transBtn" onclick="doTransfer()">تحويل</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;">التوزيع</h3>
+        <button class="secondary" onclick="runAdminTool('DISTRIBUTE_SURPLUS')">توزيع الفائض</button>
+        <div class="help-hint">يوزّع الرصيد المتاح في «الفائض» (الذي يتجمع عند امتلاء أسقف الأصناف) على الأصناف النشطة التي لديها مساحة متاحة.</div>
+        <button class="warn" onclick="runAdminTool('REDISTRIBUTE_ALL')">إعادة توزيع المتاح</button>
+        <div class="help-hint">يجمع كل الأرصدة المتاحة غير المحجوزة من الأصناف النشطة ويعيد توزيعها من جديد حسب النقاط والأسقف الحالية.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- شريط التنقل السفلي -->
+<div id="bottomNav" class="nav hidden">
+  <button id="navBtn_tabHome" class="active" onclick="switchTab('tabHome', this)"><span class="nav-ico">🏠</span><span>الرئيسية</span></button>
+  <button id="navBtn_tabOps" onclick="switchTab('tabOps', this)"><span class="nav-ico">📒</span><span>العمليات</span></button>
+  <button id="navBtn_tabRequests" onclick="switchTab('tabRequests', this)">
+    <span class="nav-ico">📋</span><span>الطلبات</span>
+    <span id="navPendingBadge" class="nav-pill hidden">0</span>
+  </button>
+  <button id="navBtn_tabLoans" onclick="switchTab('tabLoans', this)"><span class="nav-ico">🤝</span><span>السلف</span></button>
+  <button id="navBtn_tabAdmin" class="hidden" onclick="switchTab('tabAdmin', this)"><span class="nav-ico">⚙️</span><span>الإدارة</span></button>
+</div>
+
+<!-- نافذة التنبيهات والتذكيرات العلوية -->
+<div id="sheetNotifications" class="sheet-backdrop hidden" onclick="backdropClose(event, 'sheetNotifications')">
+  <div class="sheet-panel" onclick="event.stopPropagation()">
+    <div class="sheet-head">
+      <strong>🔔 التنبيهات والتذكيرات</strong>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="ghost" style="width:auto; padding:5px 9px; margin:0;" onclick="markAllNotifsRead()">قراءة الكل</button>
+        <button type="button" class="close-x" onclick="closeSheet('sheetNotifications')">إغلاق</button>
+      </div>
+    </div>
+    <div id="notificationsList"></div>
+    <hr style="border:none; border-top:1px solid #e2e8f0; margin:12px 0;">
+    <strong>⏰ إضافة تذكير متكرر</strong>
+    <select id="remFreq" onchange="toggleReminderScheduleInputs(); updateReminderPreview();">
+      <option value="DAYS">كل عدد أيام</option>
+      <option value="WEEKLY">كل أسبوع (يوم من الأسبوع)</option>
+      <option value="MONTHS">كل عدد أشهر</option>
+      <option value="MONTHLY">تاريخ من الشهر (يوم 1 - 31)</option>
+      <option value="ONCE">لمرة واحدة (تاريخ محدد)</option>
+    </select>
+
+    <div id="remDaysWrap">
+      <div class="grid-2">
+        <input type="number" id="remEveryDays" min="1" max="365" value="7" placeholder="عدد الأيام (مثلاً 7)" oninput="updateReminderPreview()">
+        <input type="date" id="remDaysStart" onchange="updateReminderPreview()">
+      </div>
+    </div>
+
+    <div id="remWeeklyWrap" class="hidden">
+      <select id="remWeekday" onchange="updateReminderPreview()">
+        <option value="0">الأحد</option><option value="1">الاثنين</option><option value="2">الثلاثاء</option>
+        <option value="3">الأربعاء</option><option value="4">الخميس</option><option value="5">الجمعة</option><option value="6">السبت</option>
+      </select>
+    </div>
+
+    <div id="remMonthsWrap" class="hidden">
+      <div class="grid-2">
+        <input type="number" id="remEveryMonths" min="1" max="36" value="1" placeholder="عدد الأشهر (مثلاً 2)" oninput="updateReminderPreview()">
+        <input type="date" id="remMonthsStart" onchange="updateReminderPreview()">
+      </div>
+    </div>
+
+    <div id="remMonthlyWrap" class="hidden">
+      <select id="remMonthDay" onchange="updateReminderPreview()"></select>
+    </div>
+
+    <div id="remOnceWrap" class="hidden">
+      <input type="date" id="remDateOnce" onchange="updateReminderPreview()">
+    </div>
+
+    <div id="remSchedulePreview" class="summary-box" style="margin-top:6px;"></div>
+    <input type="text" id="remTitle" placeholder="عنوان التذكير">
+    <button type="button" class="secondary" id="remBtn" onclick="submitReminder()">حفظ التذكير</button>
+    <div id="remMsg" class="msg hidden"></div>
+    <div id="remindersList" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<!-- نافذة الإجراءات -->
+<div id="sheetAction" class="sheet-backdrop hidden" onclick="backdropClose(event, 'sheetAction')">
+  <div class="sheet-panel" onclick="event.stopPropagation()">
+    <div class="sheet-head">
+      <strong id="actionSheetTitle">إجراء</strong>
+      <button type="button" class="close-x" onclick="closeSheet('sheetAction')">إغلاق</button>
+    </div>
+
+    <!-- الإيداع -->
+    <div id="form_deposit" class="action-form hidden">
+      <div class="grid-2">
+        <button type="button" id="choiceDeferredBtn" class="seg-choice active-choice" onclick="selectDepositKind('DEFERRED')">مؤجل (وعد لاحق)</button>
+        <button type="button" id="choiceImmediateBtn" class="seg-choice" onclick="selectDepositKind('IMMEDIATE')">مباشر (واصل الآن)</button>
+      </div>
+      <div class="guide-box">
+        <div><strong>• مؤجل:</strong> يُسجّل كوعد إيداع سيصل لاحقاً دون إضافته للرصيد المتاح الآن.</div>
+        <div><strong>• مباشر:</strong> مبلغ وصل فعلياً الآن ويُضاف للرصيد ويُوزّع حسب الإعداد.</div>
+      </div>
+      <input type="hidden" id="depositKindVal" value="DEFERRED">
+
+      <select id="contribMode" onchange="toggleTargetCat(); updateActionPreview('deposit');">
+        <option value="GENERAL">توزيع عام على الأصناف</option>
+        <option value="DIRECT">مباشر في صنف محدد</option>
+      </select>
+      <div id="targetCatWrap" class="hidden"><select id="contribCat" onchange="updateActionPreview('deposit')"></select></div>
+      <input type="number" id="contribAmount" placeholder="المبلغ" step="any" oninput="updateActionPreview('deposit')">
+      <input type="text" id="contribNotes" placeholder="ملاحظة">
+      <div id="preview_deposit" class="summary-box hidden"></div>
+      <button id="contribBtn" onclick="submitUnifiedDeposit()">حفظ الإيداع المؤجل</button>
+      <div id="contribMsg" class="msg hidden"></div>
+    </div>
+
+    <!-- الصرف وطلب توفير المبالغ -->
+    <div id="form_expense" class="action-form hidden">
+      <div class="grid-2">
+        <button type="button" id="choiceDirectExpBtn" class="seg-choice active-choice" onclick="selectExpenseKind('DIRECT')">صرف من رصيد متاح</button>
+        <button type="button" id="choiceNeedExpBtn" class="seg-choice" onclick="selectExpenseKind('NEED')">طلب توفير مبلغ</button>
+      </div>
+      <div class="guide-box">
+        <div><strong>• صرف من رصيد متاح:</strong> خصم فوري من صنف يتوفر فيه رصيد كافٍ.</div>
+        <div><strong>• طلب توفير مبلغ:</strong> تسجيل حاجة لمبلغ (محدد أو عام) ليُتابع توفره أو يُمول ويُصرف لاحقاً.</div>
+      </div>
+      <input type="hidden" id="expenseKindVal" value="DIRECT">
+
+      <select id="expCat" onchange="onExpenseCategoryChange()"></select>
+      <div id="expCatDescBox" class="cat-desc-box"></div>
+      <input type="number" id="expAmount" placeholder="المبلغ" step="any" oninput="updateActionPreview('expense')">
+      <input type="text" id="expDesc" placeholder="الوصف">
+      <div id="preview_expense" class="summary-box hidden"></div>
+      <button id="expBtn" onclick="submitUnifiedExpense()">تأكيد الصرف</button>
+      <div id="expMsg" class="msg hidden"></div>
+    </div>
+
+    <!-- السلفة -->
+    <div id="form_loan" class="action-form hidden">
+      <div class="guide-box">حدّد من سيستلم السلفة من القائمة أو اختر «شخص آخر». يُسجّل تلقائياً اسم من أنشأ الطلب واسم المستفيد.</div>
+      <div style="color:#475569; margin-top:8px;">منشئ السلفة: <strong id="loanCreatorLabel"></strong></div>
+      <select id="loanBorrowerSelect" onchange="toggleOtherBorrower()"></select>
+      <input type="text" id="loanBorrowerOther" class="hidden" placeholder="اكتب اسم المستفيد من السلفة">
+      <input type="number" id="loanAmount" placeholder="المبلغ" step="any" oninput="updateActionPreview('loan')">
+      <input type="text" id="loanNotes" placeholder="ملاحظة">
+      <div id="preview_loan" class="summary-box hidden"></div>
+      <button id="loanBtn" onclick="createLoan()">طلب سلفة</button>
+      <div id="loanMsg" class="msg hidden"></div>
+    </div>
+
+    <!-- اقتراح صنف جديد -->
+    <div id="form_suggest_cat" class="action-form hidden">
+      <div class="guide-box">اكتب اسم الصنف ووصفه بوضوح؛ سيُعرض للتصويت ويُعتمد عند تجاوز نسبة الاعتماد المعتمدة.</div>
+      <input type="text" id="sugCatName" placeholder="اسم الصنف المقترح">
+      <input type="text" id="sugCatDesc" placeholder="وصف الصنف (ما الذي يغطيه؟)">
+      <select id="sugCatParent"></select>
+      <div class="grid-2">
+        <input type="number" id="sugCatCap" placeholder="سقف مقترح (اختياري)" step="any">
+        <input type="number" id="sugCatLimit" placeholder="حد الموافقة (اختياري)" step="any">
+      </div>
+      <button id="sugCatBtn" onclick="submitCategorySuggestion()">إرسال الاقتراح للتصويت</button>
+      <div id="sugCatMsg" class="msg hidden"></div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة التأكيد / السبب / السداد -->
+<div id="sheetPrompt" class="sheet-backdrop hidden" onclick="backdropClose(event, 'sheetPrompt')">
+  <div class="sheet-panel" onclick="event.stopPropagation()">
+    <div class="sheet-head">
+      <strong id="promptSheetTitle">تأكيد</strong>
+      <button type="button" class="close-x" onclick="closeSheet('sheetPrompt')">إغلاق</button>
+    </div>
+    <div id="promptSheetBody"></div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbyN7KJfwofYMV5XXQH4zwFLqXkIRJMG59BwmhKOx598ZQUd6oXEhg7SkD83c_k5OSpKCQ/exec";
+
+  async function callApi(action, payload = {}) {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      redirect: "follow",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({ action, payload })
+    });
+    const json = await response.json();
+    if (!json || json.ok === false) {
+      throw new Error((json && json.error) ? json.error : "حدث خطأ في الاتصال بالخادم");
+    }
+    return json.data;
+  }
+
+  let STATE = null;
+  let SESSION_TOKEN = null;
+  let SHOW_CAT_DETAILS = false;
+  let ALL_SUBS_EXPANDED = false;
+  const EXPANDED_PARENT_IDS = new Set();
+  const SEEN_BROWSER_NOTIFS = new Set();
+  const WEEKDAY_NAMES = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const FONT_SCALE_PRESETS = [
+    { scale: 1.08, navIcon: 22, label: '🔍 خط كبير' },
+    { scale: 1.24, navIcon: 26, label: '🔍 خط أكبر' },
+    { scale: 1.40, navIcon: 30, label: '🔍 خط عادي' }
+  ];
+  let FONT_SCALE_IDX = 0;
+
+  const TX_LABELS = {
+    'DIRECT_CONTRIBUTION': 'إيداع مباشر',
+    'CONTRIBUTION_ALLOC': 'إيداع عام',
+    'EXPENSE': 'مصروف',
+    'NEED_EXPENSE': 'صرف طلب توفير',
+    'EXPENSE_RESERVED': 'مصروف محجوز',
+    'RESERVE': 'حجز',
+    'UNRESERVE': 'تحرير حجز',
+    'LOAN_OUT': 'سلفة',
+    'LOAN_REPAY': 'إرجاع سلفة',
+    'LOAN_REPAY_SURPLUS': 'إرجاع (فائض)',
+    'SURPLUS_OUT': 'سحب فائض',
+    'SURPLUS_DIST': 'توزيع فائض',
+    'REDISTRIB_OUT': 'تصفير متاح',
+    'REDISTRIB_IN': 'إعادة توزيع',
+    'TRANSFER_OUT': 'تحويل صادر',
+    'TRANSFER_IN': 'تحويل وارد'
+  };
+
+  function getScaleStorageKey() {
+    const uid = (STATE && STATE.user && STATE.user.id) ? String(STATE.user.id) : 'GUEST';
+    return 'SANDOUQ_FONT_SCALE_' + uid;
+  }
+
+  function applyFontScaleByIndex(idx) {
+    FONT_SCALE_IDX = ((idx % FONT_SCALE_PRESETS.length) + FONT_SCALE_PRESETS.length) % FONT_SCALE_PRESETS.length;
+    const preset = FONT_SCALE_PRESETS[FONT_SCALE_IDX];
+    document.documentElement.style.setProperty('--font-scale', String(preset.scale));
+    document.documentElement.style.setProperty('--nav-icon-size', preset.navIcon + 'px');
+    const btn = document.getElementById('fontScaleBtn');
+    if (btn) btn.textContent = preset.label;
+    try { localStorage.setItem(getScaleStorageKey(), String(FONT_SCALE_IDX)); } catch (e) {}
+  }
+
+  function loadUserFontScale() {
+    try {
+      const saved = localStorage.getItem(getScaleStorageKey());
+      if (saved !== null && !isNaN(Number(saved))) {
+        applyFontScaleByIndex(Number(saved));
+        return;
+      }
+    } catch (e) {}
+    applyFontScaleByIndex(0);
+  }
+
+  function cycleUserFontScale() {
+    applyFontScaleByIndex(FONT_SCALE_IDX + 1);
+  }
+
+  function toggleParentSubcategories(parentId) {
+    const id = String(parentId);
+    if (EXPANDED_PARENT_IDS.has(id)) EXPANDED_PARENT_IDS.delete(id);
+    else EXPANDED_PARENT_IDS.add(id);
+    ALL_SUBS_EXPANDED = false;
+    if (STATE) renderApp();
+  }
+
+  function toggleAllSubcategories() {
+    ALL_SUBS_EXPANDED = !ALL_SUBS_EXPANDED;
+    EXPANDED_PARENT_IDS.clear();
+    if (STATE) renderApp();
+  }
+
+  function translateTxType(code) { return TX_LABELS[code] || code; }
+  function makeReqId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'REQ_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+  }
+  function clearEl(el) { while (el && el.firstChild) el.removeChild(el.firstChild); }
+  function addText(parent, tag, text, className) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.textContent = text;
+    parent.appendChild(node);
+    return node;
+  }
+  function showMsg(id, text, type) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'msg' + (type === 'ok' ? ' msg-ok' : (type === 'err' ? ' msg-err' : ''));
+  }
+  function hideMsg(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = '';
+    el.classList.add('hidden');
+  }
+  function handleError(msgId, err) {
+    const text = (err && err.message) ? err.message : String(err);
+    if (text.indexOf('الجلسة') !== -1) doLogout(true);
+    if (msgId) showMsg(msgId, text, 'err');
+    else showToastModal('تنبيه', text);
+  }
+
+  function openSheet(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+  }
+  function closeSheet(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  }
+  function backdropClose(ev, id) { if (ev.target && ev.target.id === id) closeSheet(id); }
+
+  function openNotificationsSheet() {
+    initReminderControls();
+    toggleReminderScheduleInputs();
+    updateReminderPreview();
+    if (!STATE && SESSION_TOKEN) refreshData();
+    openSheet('sheetNotifications');
+  }
+
+  function showToastModal(title, message) {
+    document.getElementById('promptSheetTitle').textContent = title;
+    const body = document.getElementById('promptSheetBody');
+    clearEl(body);
+    addText(body, 'p', message).style.margin = '4px 0 10px';
+    const bOk = addText(body, 'button', 'حسناً');
+    bOk.onclick = () => closeSheet('sheetPrompt');
+    openSheet('sheetPrompt');
+  }
+
+  function selectDepositKind(kind) {
+    document.getElementById('depositKindVal').value = kind;
+    const isDef = (kind === 'DEFERRED');
+    document.getElementById('choiceDeferredBtn').classList.toggle('active-choice', isDef);
+    document.getElementById('choiceImmediateBtn').classList.toggle('active-choice', !isDef);
+    document.getElementById('contribBtn').textContent = isDef ? 'حفظ الإيداع المؤجل' : 'تأكيد الإيداع المباشر';
+    updateActionPreview('deposit');
+  }
+
+  function selectExpenseKind(kind) {
+    document.getElementById('expenseKindVal').value = kind;
+    const isDir = (kind === 'DIRECT');
+    document.getElementById('choiceDirectExpBtn').classList.toggle('active-choice', isDir);
+    document.getElementById('choiceNeedExpBtn').classList.toggle('active-choice', !isDir);
+    document.getElementById('expBtn').textContent = isDir ? 'تأكيد الصرف' : 'تسجيل طلب التوفير';
+    if (STATE) {
+      rebuildExpenseCategoryOptions(isDir);
+      renderSelectedExpenseCategoryDesc();
+    }
+    updateActionPreview('expense');
+  }
+
+  function rebuildExpenseCategoryOptions(isDirectExpense) {
+    if (!STATE) return;
+    const sel = document.getElementById('expCat');
+    const items = [];
+    if (!isDirectExpense) {
+      items.push({ value: 'GENERAL', label: 'عام (غير محدد بصنف)' });
+    }
+    (STATE.categories || []).forEach(c => {
+      if (c.active && c.cat_id !== 'SURPLUS') {
+        const prefix = c.parent_id ? '↳ ' : '';
+        items.push({ value: c.cat_id, label: `${prefix}${c.name} (${Number(c.available).toLocaleString()} دج)` });
+      }
+    });
+    populateSelectPreservingValue(sel, items, !isDirectExpense ? 'GENERAL' : (items[0] ? items[0].value : ''));
+  }
+
+  function onExpenseCategoryChange() {
+    renderSelectedExpenseCategoryDesc();
+    updateActionPreview('expense');
+  }
+
+  function renderSelectedExpenseCategoryDesc() {
+    const box = document.getElementById('expCatDescBox');
+    if (!box) return;
+    if (!STATE) { box.textContent = ''; return; }
+    const cid = document.getElementById('expCat').value;
+    if (cid === 'GENERAL') {
+      box.textContent = 'طلب توفير عام: لا يرتبط بصنف محدد ويمكن تمويله أو توجيهه لاحقاً.';
+      return;
+    }
+    const cat = (STATE.categories || []).find(c => String(c.cat_id) === String(cid));
+    if (!cat) {
+      box.textContent = 'اختر صنفاً لعرض متاحه وحد الموافقة ووصفه.';
+      return;
+    }
+    const parts = [`متاح الآن: ${Number(cat.available).toLocaleString()} دج • حد الموافقة: ${Number(cat.approval_limit).toLocaleString()} دج`];
+    if (cat.description) parts.push(`الوصف: ${cat.description}`);
+    box.textContent = parts.join(' — ');
+  }
+
+  function openDepositWithKind(kind) {
+    openActionSheet('deposit');
+    selectDepositKind(kind || 'DEFERRED');
+  }
+
+  function openExpenseWithKind(kind) {
+    openActionSheet('expense');
+    selectExpenseKind(kind || 'DIRECT');
+  }
+
+  function openActionSheet(kind) {
+    const titles = {
+      deposit: '➕ إيداع',
+      expense: '💸 صرف / طلب توفير',
+      loan: '🤝 سلفة',
+      suggest_cat: '💡 اقتراح صنف جديد'
+    };
+    document.getElementById('actionSheetTitle').textContent = titles[kind] || 'إجراء';
+    document.querySelectorAll('.action-form').forEach(f => f.classList.add('hidden'));
+    const form = document.getElementById('form_' + kind);
+    if (form) form.classList.remove('hidden');
+    ['contribMsg', 'expMsg', 'loanMsg', 'sugCatMsg'].forEach(hideMsg);
+    if (kind === 'deposit') selectDepositKind('DEFERRED');
+    if (kind === 'expense') {
+      selectExpenseKind('DIRECT');
+      rebuildExpenseCategoryOptions(true);
+      renderSelectedExpenseCategoryDesc();
+    }
+    if (kind === 'loan' && STATE) {
+      document.getElementById('loanCreatorLabel').textContent = STATE.user.name;
+    }
+    updateActionPreview(kind);
+    openSheet('sheetAction');
+  }
+
+  function updateActionPreview(kind) {
+    if (!STATE) return;
+    const catMap = {};
+    (STATE.categories || []).forEach(c => { catMap[c.cat_id] = c; });
+
+    if (kind === 'deposit') {
+      const box = document.getElementById('preview_deposit');
+      const amt = Number(document.getElementById('contribAmount').value || 0);
+      const dKind = document.getElementById('depositKindVal').value;
+      const mode = document.getElementById('contribMode').value;
+      const cid = document.getElementById('contribCat').value;
+      if (amt <= 0) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      const targetTxt = (mode === 'DIRECT' && catMap[cid]) ? `في صنف (${catMap[cid].name})` : 'توزيع عام';
+      box.textContent = dKind === 'DEFERRED'
+        ? `سيُسجّل ${amt.toLocaleString()} دج كإيداع مؤجل (${targetTxt}).`
+        : `سيُضاف ${amt.toLocaleString()} دج الآن (${targetTxt}).`;
+    } else if (kind === 'expense') {
+      const box = document.getElementById('preview_expense');
+      const amt = Number(document.getElementById('expAmount').value || 0);
+      const eKind = document.getElementById('expenseKindVal').value;
+      const cid = document.getElementById('expCat').value;
+      const c = catMap[cid];
+      if (amt <= 0) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      if (eKind === 'NEED') {
+        const catTxt = cid === 'GENERAL' ? 'عام' : (c ? c.name : 'عام');
+        box.textContent = `سيُسجّل كطلب توفير مبلغ بقيمة ${amt.toLocaleString()} دج (${catTxt}).`;
+      } else if (c) {
+        if (amt > Number(c.available)) {
+          box.textContent = `⚠️ المبلغ (${amt.toLocaleString()}) أكبر من المتاح في (${c.name}) وهو ${Number(c.available).toLocaleString()} دج.`;
+          return;
+        }
+        const rem = Math.max(0, c.available - amt);
+        const needsVote = amt > c.approval_limit ? ` • يتجاوز حد ${c.approval_limit.toLocaleString()} دج (يحتاج تصويت > ${STATE.quorumPct}%)` : '';
+        box.textContent = `ستصرف ${amt.toLocaleString()} دج من (${c.name})، ويبقى ${rem.toLocaleString()} دج${needsVote}.`;
+      }
+    } else if (kind === 'loan') {
+      const box = document.getElementById('preview_loan');
+      const amt = Number(document.getElementById('loanAmount').value || 0);
+      if (amt <= 0) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.textContent = `سلفة بقيمة ${amt.toLocaleString()} دج — يُعرض الطلب للتصويت (يتطلب تجاوز ${STATE.quorumPct}%).`;
+    }
+  }
+
+  function toggleCategoryDetails() {
+    SHOW_CAT_DETAILS = !SHOW_CAT_DETAILS;
+    if (STATE) renderApp();
+  }
+
+  function toggleOtherBorrower() {
+    const sel = document.getElementById('loanBorrowerSelect');
+    const other = document.getElementById('loanBorrowerOther');
+    other.classList.toggle('hidden', sel.value !== '__OTHER__');
+  }
+
+  function initReminderControls() {
+    const daySel = document.getElementById('remMonthDay');
+    if (daySel && daySel.options.length === 0) {
+      for (let d = 1; d <= 31; d++) {
+        const opt = document.createElement('option');
+        opt.value = String(d);
+        opt.textContent = `يوم ${d}`;
+        daySel.appendChild(opt);
+      }
+    }
+    const todayIso = new Date().toISOString().slice(0, 10);
+    ['remDaysStart', 'remMonthsStart', 'remDateOnce'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value) el.value = todayIso;
+    });
+  }
+
+  function toggleReminderScheduleInputs() {
+    initReminderControls();
+    const freq = document.getElementById('remFreq').value;
+    document.getElementById('remDaysWrap').classList.toggle('hidden', freq !== 'DAYS');
+    document.getElementById('remWeeklyWrap').classList.toggle('hidden', freq !== 'WEEKLY');
+    document.getElementById('remMonthsWrap').classList.toggle('hidden', freq !== 'MONTHS');
+    document.getElementById('remMonthlyWrap').classList.toggle('hidden', freq !== 'MONTHLY');
+    document.getElementById('remOnceWrap').classList.toggle('hidden', freq !== 'ONCE');
+    updateReminderPreview();
+  }
+
+  function updateReminderPreview() {
+    const prev = document.getElementById('remSchedulePreview');
+    if (!prev) return;
+    const freq = document.getElementById('remFreq').value;
+    if (freq === 'DAYS') {
+      const n = Math.max(1, Number(document.getElementById('remEveryDays').value || 1));
+      const d = document.getElementById('remDaysStart').value || 'اليوم';
+      prev.textContent = `يتكرر كل ${n} ${n === 1 ? 'يوم' : 'أيام'} بدءاً من ${d}.`;
+    } else if (freq === 'WEEKLY') {
+      const w = WEEKDAY_NAMES[Number(document.getElementById('remWeekday').value || 0)] || '';
+      prev.textContent = `يتكرر أسبوعياً كل يوم ${w}.`;
+    } else if (freq === 'MONTHS') {
+      const n = Math.max(1, Number(document.getElementById('remEveryMonths').value || 1));
+      const d = document.getElementById('remMonthsStart').value || '';
+      const dayNum = d ? Number(d.slice(8, 10)) : '';
+      prev.textContent = `يتكرر كل ${n} ${n === 1 ? 'شهر' : 'أشهر'}${dayNum ? ' في يوم ' + dayNum : ''}${d ? ' (من ' + d + ')' : ''}.`;
+    } else if (freq === 'MONTHLY') {
+      const dayVal = document.getElementById('remMonthDay').value || '1';
+      prev.textContent = `يتكرر شهرياً في يوم ${dayVal} من كل شهر.`;
+    } else {
+      const d = document.getElementById('remDateOnce').value || 'غير محدد';
+      prev.textContent = `تنبيه لمرة واحدة في تاريخ ${d}.`;
+    }
+  }
+
+  function formatScheduleLabel(raw) {
+    const clean = String(raw || '').trim();
+    const dm = clean.match(/^DAYS:(\d+)(?::(\d{4}-\d{2}-\d{2}))?$/i);
+    if (dm) return `كل ${dm[1]} أيام${dm[2] ? ' (من ' + dm[2] + ')' : ''}`;
+    const mm = clean.match(/^MONTHS:(\d+)(?::(\d{4}-\d{2}-\d{2}))?$/i);
+    if (mm) return `كل ${mm[1]} أشهر${mm[2] ? ' (من ' + mm[2] + ')' : ''}`;
+    const wm = clean.match(/^WEEK:([0-6])$/i);
+    if (wm) return `كل أسبوع (${WEEKDAY_NAMES[Number(wm[1])] || ''})`;
+    const mDay = clean.match(/^DAY:(\d{1,2})$/i);
+    if (mDay) return `شهرياً (يوم ${Number(mDay[1])})`;
+    return `مرة واحدة (${clean})`;
+  }
+
+  function requestBrowserPushIfNeeded() {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+  }
+
+  function dispatchBrowserNotifications(items) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    (items || []).forEach(n => {
+      if (n.unread && !SEEN_BROWSER_NOTIFS.has(n.notif_id)) {
+        SEEN_BROWSER_NOTIFS.add(n.notif_id);
+        try { new Notification(n.title || 'الصندوق', { body: n.body || '' }); } catch (e) {}
+      }
+    });
+  }
+
+  function openAuthPanel(mode) {
+    hideMsg('loginMsg'); hideMsg('resetMsg'); hideMsg('regMsg');
+    document.getElementById('loginFormBox').classList.toggle('hidden', mode !== 'login');
+    document.getElementById('resetPinBox').classList.toggle('hidden', mode !== 'reset');
+    document.getElementById('signupBox').classList.toggle('hidden', mode !== 'signup');
+  }
+
+  async function doRequestSignupOtp() {
+    hideMsg('regMsg');
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pin = document.getElementById('regPin').value.trim();
+    const btn = document.getElementById('sendSignupOtpBtn');
+    if (!name || !email || !pin) { showMsg('regMsg', 'أكمل الحقول', 'err'); return; }
+    btn.disabled = true;
+    try {
+      const res = await callApi('requestSignupOtp', { name, email, pin });
+      btn.disabled = false;
+      showMsg('regMsg', res.message, 'ok');
+      document.getElementById('signupOtpStepBox').classList.remove('hidden');
+    } catch (err) {
+      btn.disabled = false;
+      handleError('regMsg', err);
+    }
+  }
+
+  async function doConfirmSignupOtp() {
+    hideMsg('regMsg');
+    const email = document.getElementById('regEmail').value.trim();
+    const otpCode = document.getElementById('signupOtpCode').value.trim();
+    const btn = document.getElementById('confirmSignupOtpBtn');
+    if (!email || !otpCode) { showMsg('regMsg', 'أدخل الرمز', 'err'); return; }
+    btn.disabled = true;
+    try {
+      const res = await callApi('verifySignupOtpAndSubmitRequest', { email, otpCode });
+      btn.disabled = false;
+      showMsg('regMsg', res.message, 'ok');
+      document.getElementById('regName').value = '';
+      document.getElementById('regEmail').value = '';
+      document.getElementById('regPin').value = '';
+      document.getElementById('signupOtpCode').value = '';
+      document.getElementById('signupOtpStepBox').classList.add('hidden');
+    } catch (err) {
+      btn.disabled = false;
+      handleError('regMsg', err);
+    }
+  }
+
+  async function doRequestResetOtp() {
+    hideMsg('resetMsg');
+    const email = document.getElementById('resetEmail').value.trim();
+    const btn = document.getElementById('sendResetOtpBtn');
+    if (!email) { showMsg('resetMsg', 'أدخل البريد', 'err'); return; }
+    btn.disabled = true;
+    try {
+      const res = await callApi('requestResetPinOtp', { email });
+      btn.disabled = false;
+      showMsg('resetMsg', res.message, 'ok');
+      document.getElementById('resetOtpStepBox').classList.remove('hidden');
+    } catch (err) {
+      btn.disabled = false;
+      handleError('resetMsg', err);
+    }
+  }
+
+  async function doConfirmResetPin() {
+    hideMsg('resetMsg');
+    const email = document.getElementById('resetEmail').value.trim();
+    const otpCode = document.getElementById('resetOtpCode').value.trim();
+    const newPin = document.getElementById('resetNewPin').value.trim();
+    const btn = document.getElementById('confirmResetPinBtn');
+    if (!email || !otpCode || !newPin) { showMsg('resetMsg', 'أكمل الحقول', 'err'); return; }
+    btn.disabled = true;
+    try {
+      const res = await callApi('resetPinWithOtp', { email, otpCode, newPin });
+      btn.disabled = false;
+      showMsg('resetMsg', res.message, 'ok');
+      document.getElementById('resetOtpCode').value = '';
+      document.getElementById('resetNewPin').value = '';
+      document.getElementById('resetOtpStepBox').classList.add('hidden');
+    } catch (err) {
+      btn.disabled = false;
+      handleError('resetMsg', err);
+    }
+  }
+
+  function formatRequestSummary(req) {
+    if (req.req_type === 'LOAN') {
+      try {
+        const p = JSON.parse(req.details || '{}');
+        return `المستفيد: ${p.borrower || ''} • أنشأها: ${p.creatorName || req.user_name}${p.reason ? ' — ' + p.reason : ''}`;
+      } catch (e) { return req.details; }
+    }
+    if (req.req_type === 'CATEGORY_SUGGESTION') {
+      try {
+        const p = JSON.parse(req.details || '{}');
+        return `صنف مقترح: (${p.name || req.cat_name}) — ${p.description || ''}`;
+      } catch (e) { return req.details; }
+    }
+    if (req.req_type === 'CHILD_TO_PARENT_TRANSFER') {
+      try {
+        const p = JSON.parse(req.details || '{}');
+        return `تحويل للأصل: ${p.reason || ''}`;
+      } catch (e) { return req.details; }
+    }
+    if (req.req_type === 'QUORUM_CHANGE') {
+      try {
+        const p = JSON.parse(req.details || '{}');
+        return `تعديل عتبة الموافقة إلى ${p.newPct || req.amount}% (يتطلب إجماع الكل)`;
+      } catch (e) { return req.details; }
+    }
+    return req.details;
+  }
+
+  const STORAGE_KEY = 'SANDOUQ_SESSION_TOKEN';
+  function saveStoredToken(token) {
+    try { if (token) localStorage.setItem(STORAGE_KEY, token); else localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+  function getStoredToken() {
+    try { return localStorage.getItem(STORAGE_KEY) || null; } catch (e) { return null; }
+  }
+
+  function enterAppWithData(data) {
+    SESSION_TOKEN = data.sessionToken || SESSION_TOKEN;
+    if (SESSION_TOKEN) saveStoredToken(SESSION_TOKEN);
+    STATE = data;
+    loadUserFontScale();
+    initReminderControls();
+    toggleReminderScheduleInputs();
+    document.getElementById('loginPin').value = '';
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    document.getElementById('bottomNav').classList.remove('hidden');
+    requestBrowserPushIfNeeded();
+    renderApp();
+  }
+
+  async function doLogin() {
+    hideMsg('loginMsg');
+    const email = document.getElementById('loginEmail').value;
+    const pin = document.getElementById('loginPin').value;
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    try {
+      const data = await callApi('loginUser', { email, pin });
+      btn.disabled = false;
+      enterAppWithData(data);
+    } catch (err) {
+      btn.disabled = false;
+      handleError('loginMsg', err);
+    }
+  }
+
+  function doLogout(silent) {
+    const tok = SESSION_TOKEN || getStoredToken();
+    SESSION_TOKEN = null; STATE = null; saveStoredToken(null);
+    if (tok && !silent) {
+      callApi('logoutUser', { sessionToken: tok }).catch(() => {});
+    }
+    document.getElementById('appView').classList.add('hidden');
+    document.getElementById('bottomNav').classList.add('hidden');
+    document.getElementById('tabAdmin').classList.add('hidden');
+    document.getElementById('navBtn_tabAdmin').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+    openAuthPanel('login');
+  }
+
+  async function restoreSessionOnLoad() {
+    loadUserFontScale();
+    initReminderControls();
+    toggleReminderScheduleInputs();
+    const saved = getStoredToken();
+    if (!saved) return;
+    SESSION_TOKEN = saved;
+    document.getElementById('loginView').classList.add('hidden');
+    try {
+      const data = await callApi('getDashboardData', { sessionToken: saved });
+      enterAppWithData(data);
+    } catch (e) {
+      doLogout(true);
+    }
+  }
+  window.addEventListener('DOMContentLoaded', restoreSessionOnLoad);
+
+  async function refreshData() {
+    if (!SESSION_TOKEN) return;
+    try {
+      const data = await callApi('getDashboardData', { sessionToken: SESSION_TOKEN });
+      STATE = data;
+      renderApp();
+    } catch (err) {
+      handleError(null, err);
+    }
+  }
+
+  function populateSelectPreservingValue(selectEl, items, defaultVal) {
+    if (!selectEl) return;
+    const prev = selectEl.value;
+    clearEl(selectEl);
+    items.forEach(it => {
+      const opt = document.createElement('option');
+      opt.value = it.value;
+      opt.textContent = it.label;
+      selectEl.appendChild(opt);
+    });
+    if (prev && items.some(it => it.value === prev)) selectEl.value = prev;
+    else if (defaultVal && items.some(it => it.value === defaultVal)) selectEl.value = defaultVal;
+  }
+
+  function updateCatPctPreview() {
+    const previewEl = document.getElementById('catPctPreview');
+    if (!previewEl) return;
+    const pts = Number(document.getElementById('catPctInput').value || 0);
+    const editId = document.getElementById('editCatId').value.trim();
+    const isActive = document.getElementById('catActiveInput').value === 'TRUE';
+    let baseTotal = 0;
+    if (STATE && Array.isArray(STATE.categories)) {
+      baseTotal = STATE.categories
+        .filter(cat => cat.active && !cat.parent_id && String(cat.cat_id) !== editId)
+        .reduce((s, cat) => s + Number(cat.percentage || 0), 0);
+    }
+    if (isActive && pts > 0) baseTotal += pts;
+    const pct = (isActive && baseTotal > 0 && pts > 0) ? Math.round(((pts / baseTotal) * 100) * 10) / 10 : 0;
+    previewEl.value = `${pct}%`;
+  }
+
+  function switchTab(tabId, btn) {
+    if (tabId === 'tabAdmin' && (!STATE || String(STATE.user.role).trim() !== 'admin')) return;
+    document.querySelectorAll('.tab').forEach(t => t.classList.add('hidden'));
+    document.getElementById(tabId).classList.remove('hidden');
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    const targetBtn = btn || document.getElementById('navBtn_' + tabId);
+    if (targetBtn) targetBtn.classList.add('active');
+  }
+
+  function prepareDepositForNeed(catId, amount, note) {
+    openDepositWithKind('IMMEDIATE');
+    const modeSel = document.getElementById('contribMode');
+    const catSel = document.getElementById('contribCat');
+    if (catId && catId !== 'UNSPECIFIED' && catId !== 'GENERAL' && Array.from(catSel.options).some(o => o.value === catId)) {
+      modeSel.value = 'DIRECT';
+      toggleTargetCat();
+      catSel.value = catId;
+    } else {
+      modeSel.value = 'GENERAL';
+      toggleTargetCat();
+    }
+    document.getElementById('contribAmount').value = amount > 0 ? amount : '';
+    document.getElementById('contribNotes').value = `تمويل طلب: ${note}`;
+    updateActionPreview('deposit');
+  }
+
+  function prepareTransferForNeed(toCatId, amount, note) {
+    if (!STATE || String(STATE.user.role).trim() !== 'admin') {
+      showToastModal('تحويل للتمويل', 'التحويل المباشر بين الأصناف من صلاحية المسؤول؛ يمكنك الإيداع مباشرة أو طلب التحويل من الإدارة.');
+      return;
+    }
+    switchTab('tabAdmin');
+    const toSel = document.getElementById('transTo');
+    if (toCatId && Array.from(toSel.options).some(o => o.value === toCatId)) toSel.value = toCatId;
+    document.getElementById('transAmount').value = amount > 0 ? amount : '';
+    document.getElementById('transReason').value = `تمويل طلب: ${note}`;
+    document.getElementById('adminTransferCard').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function renderLedgerFeed() {
+    const feed = document.getElementById('ledgerFeedList');
+    if (!feed || !STATE) return;
+    clearEl(feed);
+    const q = String(document.getElementById('ledgerSearchInput').value || '').trim().toLowerCase();
+    const rows = (STATE.ledger || []).filter(l => {
+      if (!q) return true;
+      const hay = `${l.cat_name} ${translateTxType(l.tx_type)} ${l.actor} ${l.details}`.toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    if (!rows.length) {
+      addText(feed, 'p', 'لا توجد حركات مطابقة').style.color = '#64748b';
+      return;
+    }
+    rows.slice(0, 80).forEach(l => {
+      const row = document.createElement('div');
+      row.className = 'feed-row';
+      const left = document.createElement('div');
+      addText(left, 'strong', `${translateTxType(l.tx_type)} • ${l.cat_name}`);
+      const sub = `${l.actor || ''}${l.details ? ' — ' + l.details : ''} (${l.date ? new Date(l.date).toLocaleDateString('ar-DZ') : ''})`;
+      addText(left, 'div', sub).style.cssText = 'color:#64748b; margin-top:2px;';
+      const right = addText(row, 'strong', `${l.direction === 'OUT' ? '-' : '+'}${Number(l.amount).toLocaleString()} دج`);
+      right.style.color = l.direction === 'OUT' ? 'var(--danger)' : (l.direction === 'IN' ? 'var(--ok)' : 'var(--warn)');
+      row.insertBefore(left, right);
+      feed.appendChild(row);
+    });
+  }
+
+  function buildApprovalCard(a, isAdmin) {
+    const box = document.createElement('div');
+    box.className = 'card';
+    box.style.background = '#f8fafc';
+    const tMap = {
+      'LOAN': 'سلفة',
+      'QUORUM_CHANGE': 'نسبة الموافقة',
+      'CHILD_TO_PARENT_TRANSFER': 'تحويل',
+      'CATEGORY_SUGGESTION': 'صنف مقترح',
+      'EXPENSE': 'صرف'
+    };
+    const tLabel = tMap[a.req_type] || 'طلب';
+    addText(box, 'span', tLabel, 'badge');
+    const progLabel = a.is_unanimous
+      ? `إجماع: ${a.approved_count}/${a.required_count}`
+      : `${a.approved_weight_pct}% / ${a.target_pct}% (${a.approved_count}/${a.required_count})`;
+    addText(box, 'span', progLabel, 'badge badge-res');
+    const amtText = (a.req_type === 'QUORUM_CHANGE')
+      ? `${a.amount}%`
+      : (a.req_type === 'CATEGORY_SUGGESTION' ? a.cat_name : `${Number(a.amount).toLocaleString()} دج (${a.cat_name})`);
+    addText(box, 'strong', ` ${a.user_name} — ${amtText}`);
+    addText(box, 'div', formatRequestSummary(a)).style.marginTop = '4px';
+
+    const btnGrid = document.createElement('div');
+    btnGrid.className = 'grid-2';
+    const bApprove = addText(btnGrid, 'button', a.user_approved ? 'تمت موافقتك' : 'موافقة');
+    bApprove.disabled = !!a.user_approved;
+    const bReject = addText(btnGrid, 'button', 'رفض', 'danger');
+
+    bApprove.onclick = async () => {
+      bApprove.disabled = true; bReject.disabled = true;
+      try {
+        const res = await callApi('voteApprovalRequest', {
+          sessionToken: SESSION_TOKEN,
+          reqId: a.req_id,
+          decision: 'APPROVE',
+          reason: '',
+          requestId: makeReqId()
+        });
+        showToastModal('الموافقة', res.message);
+        refreshData();
+      } catch (err) {
+        bApprove.disabled = !!a.user_approved; bReject.disabled = false;
+        handleError(null, err);
+      }
+    };
+
+    bReject.onclick = () => {
+      openReasonSheet('رفض الطلب', 'سبب الرفض (اختياري):', async reason => {
+        bApprove.disabled = true; bReject.disabled = true;
+        try {
+          const res = await callApi('voteApprovalRequest', {
+            sessionToken: SESSION_TOKEN,
+            reqId: a.req_id,
+            decision: 'REJECT',
+            reason,
+            requestId: makeReqId()
+          });
+          showToastModal('تم الرفض', res.message);
+          refreshData();
+        } catch (err) {
+          bApprove.disabled = !!a.user_approved; bReject.disabled = false;
+          handleError(null, err);
+        }
+      });
+    };
+    box.appendChild(btnGrid);
+
+    if (isAdmin) {
+      const bCancel = addText(box, 'button', 'إلغاء إداري', 'ghost');
+      bCancel.onclick = () => {
+        openReasonSheet('إلغاء الطلب', 'سبب الإلغاء:', async reason => {
+          bCancel.disabled = true;
+          try {
+            const res = await callApi('adminAction', {
+              sessionToken: SESSION_TOKEN,
+              action: 'CANCEL_PENDING',
+              payload: { reqId: a.req_id, reason },
+              requestId: makeReqId()
+            });
+            showToastModal('إلغاء', res.message);
+            refreshData();
+          } catch (err) {
+            bCancel.disabled = false;
+            handleError(null, err);
+          }
+        });
+      };
+    }
+    return box;
+  }
+
+  function openReasonSheet(title, label, onConfirm) {
+    document.getElementById('promptSheetTitle').textContent = title;
+    const body = document.getElementById('promptSheetBody');
+    clearEl(body);
+    addText(body, 'label', label);
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = 'اكتب السبب هنا...';
+    body.appendChild(inp);
+    const grid = document.createElement('div');
+    grid.className = 'grid-2';
+    const bOk = addText(grid, 'button', 'تأكيد');
+    const bNo = addText(grid, 'button', 'تراجع', 'ghost');
+    bOk.onclick = () => { closeSheet('sheetPrompt'); onConfirm(inp.value.trim()); };
+    bNo.onclick = () => closeSheet('sheetPrompt');
+    body.appendChild(grid);
+    openSheet('sheetPrompt');
+  }
+
+  function buildSingleCategoryRow(c, isChild, sharePct, catMap) {
+    const row = document.createElement('div');
+    row.className = isChild ? 'sub-cat' : 'cat-item';
+
+    const top = document.createElement('div');
+    top.className = 'cat-top';
+
+    const left = document.createElement('div');
+    addText(left, 'strong', (isChild ? '↳ ' : '') + c.name);
+    if (isChild && c.parent_id && catMap[c.parent_id]) {
+      addText(left, 'span', `ضمن ${catMap[c.parent_id].name}`, 'badge');
+    }
+    if (c.reserved > 0) addText(left, 'span', `محجوز ${Number(c.reserved).toLocaleString()}`, 'badge badge-res');
+    if (!c.active) addText(left, 'span', 'معطّل', 'badge badge-off');
+
+    if (SHOW_CAT_DETAILS && c.description) {
+      addText(left, 'div', c.description, 'cat-desc');
+    }
+
+    if (SHOW_CAT_DETAILS) {
+      const capLabel = (c.cap !== null) ? ('سقف ' + Number(c.cap).toLocaleString()) : 'بلا سقف';
+      const distLabel = isChild ? 'فرع' : `${Number(c.percentage || 0)} ن (${sharePct}%)`;
+      addText(left, 'span', `${distLabel} • ${capLabel} • حد ${Number(c.approval_limit).toLocaleString()}`, 'badge');
+    }
+    if (SHOW_CAT_DETAILS && c.last_note) {
+      addText(left, 'div', `آخر حركة: ${c.last_note}`, 'cat-note');
+    }
+
+    const right = document.createElement('div');
+    right.style.textAlign = 'left';
+    const availEl = addText(right, 'div', `${Number(c.available).toLocaleString()} دج`);
+    availEl.style.cssText = 'font-weight:800; color:var(--primary); font-size:calc(16px * var(--font-scale));';
+    if (SHOW_CAT_DETAILS && c.cap !== null) {
+      const subCap = addText(right, 'div', `من ${Number(c.cap).toLocaleString()}`);
+      subCap.style.cssText = 'color:#64748b;';
+    }
+
+    top.appendChild(left);
+    top.appendChild(right);
+    row.appendChild(top);
+
+    if (SHOW_CAT_DETAILS && c.cap !== null && Number(c.cap) > 0) {
+      const pctFill = Math.min(100, Math.round((Number(c.balance) / Number(c.cap)) * 100));
+      const track = document.createElement('div');
+      track.className = 'progress-track';
+      const fill = document.createElement('div');
+      fill.className = 'progress-fill';
+      fill.style.width = `${pctFill}%`;
+      if (pctFill >= 90) fill.style.background = 'var(--warn)';
+      track.appendChild(fill);
+      row.appendChild(track);
+    }
+    return row;
+  }
+
+  function renderApp() {
+    const isAdmin = String(STATE.user.role).trim() === 'admin';
+    document.getElementById('userName').textContent = STATE.user.name;
+    document.getElementById('userWeightBadge').textContent = `${STATE.user.weight_pct || 0}%`;
+    document.getElementById('totalAvailable').textContent = Number(STATE.totalAvailable).toLocaleString();
+    document.getElementById('totalBalance').textContent = Number(STATE.totalBalance).toLocaleString();
+    document.getElementById('totalReserved').textContent = Number(STATE.totalReserved).toLocaleString();
+    document.getElementById('totalCommitments').textContent = Number(STATE.totalOpenCommitments || 0).toLocaleString();
+    document.getElementById('quorumLabel').textContent = STATE.quorumPct || 60;
+
+    const adminTabBtn = document.getElementById('navBtn_tabAdmin');
+    if (isAdmin) adminTabBtn.classList.remove('hidden');
+    else { adminTabBtn.classList.add('hidden'); document.getElementById('tabAdmin').classList.add('hidden'); }
+
+    const unreadCount = (STATE.notifications || []).filter(n => n.unread).length;
+    const bellBadge = document.getElementById('unreadNotifCount');
+    bellBadge.textContent = String(unreadCount);
+    bellBadge.classList.toggle('hidden', unreadCount === 0);
+
+    const pendingReqs = (STATE.approvals || []).filter(a => a.status === 'PENDING');
+    const reservedReqs = (STATE.approvals || []).filter(a => a.status === 'RESERVED');
+    const navBadge = document.getElementById('navPendingBadge');
+    navBadge.textContent = String(pendingReqs.length);
+    navBadge.classList.toggle('hidden', pendingReqs.length === 0);
+
+    const myWaiting = pendingReqs.filter(a => !a.user_approved);
+    const homeAppCard = document.getElementById('homeApprovalsCard');
+    const homePendingDiv = document.getElementById('homePendingList');
+    clearEl(homePendingDiv);
+    if (myWaiting.length > 0) {
+      homeAppCard.classList.remove('hidden');
+      myWaiting.forEach(a => homePendingDiv.appendChild(buildApprovalCard(a, isAdmin)));
+    } else {
+      homeAppCard.classList.add('hidden');
+    }
+
+    const activePointsTotal = STATE.categories
+      .filter(c => c.active && !c.parent_id && c.cat_id !== 'SURPLUS')
+      .reduce((sum, c) => sum + Number(c.percentage || 0), 0);
+
+    function getRelativeSharePct(c) {
+      if (!c.active || c.parent_id || c.cat_id === 'SURPLUS' || activePointsTotal <= 0) return 0;
+      return Math.round(((Number(c.percentage || 0) / activePointsTotal) * 100) * 10) / 10;
+    }
+
+    const catMap = {};
+    const childrenByParent = {};
+    const rootCats = [];
+    const orphanChildren = [];
+
+    STATE.categories.forEach(c => {
+      catMap[c.cat_id] = c;
+      if (c.parent_id) {
+        if (!childrenByParent[c.parent_id]) childrenByParent[c.parent_id] = [];
+        childrenByParent[c.parent_id].push(c);
+      } else {
+        rootCats.push(c);
+      }
+    });
+
+    STATE.categories.forEach(c => {
+      if (c.parent_id && !catMap[c.parent_id]) orphanChildren.push(c);
+    });
+
+    const catList = document.getElementById('categoriesList');
+    clearEl(catList);
+
+    const hasAnySubs = Object.keys(childrenByParent).length > 0 || orphanChildren.length > 0;
+    const toggleAllBtn = document.getElementById('toggleAllSubsBtn');
+    if (toggleAllBtn) {
+      toggleAllBtn.classList.toggle('hidden', !hasAnySubs);
+      toggleAllBtn.textContent = ALL_SUBS_EXPANDED ? 'طي الفروع' : 'فتح الفروع';
+    }
+
+    const activeDirectItems = [];
+    const activeFromItems = [];
+    const activeToItems = [];
+    const parentItems = [{ value: '', label: 'صنف رئيسي' }];
+
+    rootCats.forEach(c => {
+      if (c.cat_id !== 'SURPLUS') {
+        parentItems.push({ value: c.cat_id, label: `فرع ضمن: ${c.name}` });
+      }
+
+      const subs = childrenByParent[c.cat_id] || [];
+      const isOpen = ALL_SUBS_EXPANDED || EXPANDED_PARENT_IDS.has(String(c.cat_id));
+
+      const groupBox = document.createElement('div');
+      groupBox.className = 'cat-group';
+      groupBox.appendChild(buildSingleCategoryRow(c, false, getRelativeSharePct(c), catMap));
+
+      if (subs.length > 0) {
+        const foldBtn = addText(groupBox, 'button', isOpen ? `▲ إخفاء الفروع (${subs.length})` : `▾ فروع (${subs.length})`, 'fold-btn');
+        foldBtn.type = 'button';
+        foldBtn.onclick = () => toggleParentSubcategories(c.cat_id);
+
+        if (isOpen) {
+          const subsWrap = document.createElement('div');
+          subsWrap.className = 'children-wrap';
+          subs.forEach(ch => subsWrap.appendChild(buildSingleCategoryRow(ch, true, 0, catMap)));
+          groupBox.appendChild(subsWrap);
+        }
+      }
+      catList.appendChild(groupBox);
+    });
+
+    if (orphanChildren.length > 0) {
+      const orphanGroup = document.createElement('div');
+      orphanGroup.className = 'cat-group';
+      const subsWrap = document.createElement('div');
+      subsWrap.className = 'children-wrap';
+      orphanChildren.forEach(ch => subsWrap.appendChild(buildSingleCategoryRow(ch, true, 0, catMap)));
+      orphanGroup.appendChild(subsWrap);
+      catList.appendChild(orphanGroup);
+    }
+
+    STATE.categories.forEach(c => {
+      if (c.active) {
+        const prefix = c.parent_id ? '↳ ' : '';
+        activeFromItems.push({ value: c.cat_id, label: `${prefix}${c.name} (${c.available})` });
+        if (c.cat_id !== 'SURPLUS') {
+          activeDirectItems.push({ value: c.cat_id, label: `${prefix}${c.name}` });
+          activeToItems.push({ value: c.cat_id, label: `${prefix}${c.name}` });
+        }
+      }
+    });
+
+    populateSelectPreservingValue(document.getElementById('contribCat'), activeDirectItems);
+    const isDirectExp = (document.getElementById('expenseKindVal').value !== 'NEED');
+    rebuildExpenseCategoryOptions(isDirectExp);
+    renderSelectedExpenseCategoryDesc();
+    populateSelectPreservingValue(document.getElementById('transFrom'), activeFromItems);
+    populateSelectPreservingValue(document.getElementById('transTo'), activeToItems);
+    populateSelectPreservingValue(document.getElementById('catParentInput'), parentItems, '');
+    populateSelectPreservingValue(document.getElementById('sugCatParent'), parentItems, '');
+
+    const borrowerItems = (STATE.memberWeights || []).map(m => ({ value: m.name, label: m.name }));
+    borrowerItems.push({ value: '__OTHER__', label: 'شخص آخر...' });
+    populateSelectPreservingValue(document.getElementById('loanBorrowerSelect'), borrowerItems, STATE.user.name);
+    toggleOtherBorrower();
+
+    dispatchBrowserNotifications(STATE.notifications || []);
+    const notifDiv = document.getElementById('notificationsList');
+    clearEl(notifDiv);
+    if (!(STATE.notifications || []).length) {
+      addText(notifDiv, 'p', 'لا توجد تنبيهات حالياً.').style.cssText = 'color:#64748b; margin:6px 0;';
+    } else {
+      STATE.notifications.slice(0, 15).forEach(n => {
+        const box = document.createElement('div');
+        box.className = 'notif-box' + (n.unread ? ' notif-unread' : '');
+        addText(box, 'strong', n.title);
+        addText(box, 'span', ` — ${n.date ? new Date(n.date).toLocaleDateString('ar-DZ') : ''}`).style.opacity = '0.8';
+        addText(box, 'div', n.body);
+        notifDiv.appendChild(box);
+      });
+    }
+
+    const remDiv = document.getElementById('remindersList');
+    clearEl(remDiv);
+    (STATE.reminders || []).forEach(r => {
+      const item = document.createElement('div');
+      item.className = 'feed-row';
+      const left = document.createElement('div');
+      addText(left, 'strong', r.title);
+      addText(left, 'span', ` • ${formatScheduleLabel(r.remind_date)}`, 'badge');
+      const delBtn = addText(item, 'button', 'حذف', 'danger');
+      delBtn.style.cssText = 'width:auto; padding:6px 10px; margin:0;';
+      delBtn.onclick = async () => {
+        delBtn.disabled = true;
+        try {
+          await callApi('deleteReminder', {
+            sessionToken: SESSION_TOKEN,
+            remId: r.rem_id,
+            requestId: makeReqId()
+          });
+          refreshData();
+        } catch (err) {
+          delBtn.disabled = false;
+          handleError(null, err);
+        }
+      };
+      item.insertBefore(left, delBtn);
+      remDiv.appendChild(item);
+    });
+
+    const commitDiv = document.getElementById('commitmentsList');
+    clearEl(commitDiv);
+    const openCommits = (STATE.commitments || []).filter(cm => cm.status === 'OPEN');
+    if (!openCommits.length) {
+      addText(commitDiv, 'p', 'لا توجد إيداعات مؤجلة').style.color = '#64748b';
+    } else {
+      openCommits.forEach(cm => {
+        const box = document.createElement('div');
+        box.className = 'card';
+        box.style.background = '#f8fafc';
+        addText(box, 'span', 'مؤجل', 'badge badge-res');
+        if (isAdmin) addText(box, 'span', cm.user_name, 'badge');
+        addText(box, 'strong', ` ${Number(cm.amount).toLocaleString()} دج — ${cm.target_cat_name || 'عام'}`);
+        if (cm.notes) addText(box, 'div', cm.notes);
+        const btnGrid = document.createElement('div');
+        btnGrid.className = 'grid-2';
+        const bConvert = addText(btnGrid, 'button', 'تحويل لمباشر');
+        const bCancel = addText(btnGrid, 'button', 'إلغاء', 'danger');
+        bConvert.onclick = async () => {
+          bConvert.disabled = true; bCancel.disabled = true;
+          try {
+            const res = await callApi('fulfillCommitment', {
+              sessionToken: SESSION_TOKEN,
+              commitId: cm.commit_id,
+              overrideMode: null,
+              overrideCatId: null,
+              requestId: makeReqId()
+            });
+            showToastModal('الإيداع', res.message);
+            refreshData();
+          } catch (err) {
+            bConvert.disabled = false; bCancel.disabled = false;
+            handleError(null, err);
+          }
+        };
+        bCancel.onclick = async () => {
+          bConvert.disabled = true; bCancel.disabled = true;
+          try {
+            const res = await callApi('cancelCommitment', {
+              sessionToken: SESSION_TOKEN,
+              commitId: cm.commit_id,
+              requestId: makeReqId()
+            });
+            showToastModal('إلغاء', res.message);
+            refreshData();
+          } catch (err) {
+            bConvert.disabled = false; bCancel.disabled = false;
+            handleError(null, err);
+          }
+        };
+        box.appendChild(btnGrid);
+        commitDiv.appendChild(box);
+      });
+    }
+
+    renderLedgerFeed();
+
+    const pubAppDiv = document.getElementById('publicApprovalsList');
+    clearEl(pubAppDiv);
+    if (!pendingReqs.length && !reservedReqs.length) {
+      addText(pubAppDiv, 'p', 'لا توجد طلبات معلقة').style.color = '#64748b';
+    } else {
+      pendingReqs.forEach(a => pubAppDiv.appendChild(buildApprovalCard(a, isAdmin)));
+      reservedReqs.forEach(a => {
+        const box = document.createElement('div');
+        box.className = 'card';
+        box.style.background = '#fffbeb';
+        addText(box, 'span', 'محجوز', 'badge badge-res');
+        addText(box, 'strong', ` ${a.user_name} — ${Number(a.amount).toLocaleString()} دج (${a.cat_name})`);
+        addText(box, 'div', formatRequestSummary(a));
+        pubAppDiv.appendChild(box);
+      });
+    }
+
+    const needsDiv = document.getElementById('needsList');
+    clearEl(needsDiv);
+    const activeNeeds = (STATE.needs || []).filter(n => n.status === 'OPEN' || n.status === 'FUNDED' || n.status === 'PENDING' || n.status === 'RESERVED');
+    if (!activeNeeds.length) {
+      addText(needsDiv, 'p', 'لا توجد طلبات توفير قائمة').style.color = '#64748b';
+    } else {
+      activeNeeds.forEach(n => {
+        const box = document.createElement('div');
+        box.className = 'card';
+        box.style.background = '#f8fafc';
+        const stLabels = { FUNDED: 'متوفر', PENDING: 'بانتظار الموافقة', RESERVED: 'محجوز', OPEN: 'قيد التوفير' };
+        const stClass = n.status === 'FUNDED' ? 'badge badge-ok' : 'badge badge-res';
+        addText(box, 'span', stLabels[n.status] || n.status, stClass);
+        addText(box, 'span', `${n.user_name} • ${n.cat_name || 'عام'}`, 'badge');
+        addText(box, 'strong', ` ${Number(n.amount).toLocaleString()} دج — ${n.note}`);
+
+        const targetCat = catMap[n.cat_id];
+        const catAvail = targetCat ? Number(targetCat.available || 0) : 0;
+        const needAmt = Number(n.amount || 0);
+        const shortfall = Math.max(0, Math.round((needAmt - catAvail) * 100) / 100);
+        const canClaimNow = Boolean(targetCat && targetCat.active && targetCat.cat_id !== 'SURPLUS' && catAvail >= needAmt);
+
+        if (n.status === 'OPEN' || n.status === 'FUNDED') {
+          const line = addText(box, 'div', canClaimNow
+            ? `متاح في (${n.cat_name}): ${catAvail.toLocaleString()} دج — جاهز للصرف`
+            : `متاح في (${n.cat_name || 'عام'}): ${catAvail.toLocaleString()} دج — ينقص ${shortfall.toLocaleString()} دج`);
+          line.style.cssText = `margin-top:4px; color:${canClaimNow ? 'var(--ok)' : '#64748b'};`;
+        }
+
+        if ((n.status === 'OPEN' || n.status === 'FUNDED') && !canClaimNow) {
+          const fundGrid = document.createElement('div');
+          fundGrid.className = 'grid-2';
+          const bDep = addText(fundGrid, 'button', 'إيداع للتمويل');
+          bDep.onclick = () => prepareDepositForNeed(n.cat_id, shortfall || needAmt, n.note);
+          const bTr = addText(fundGrid, 'button', 'تحويل للتمويل', 'secondary');
+          bTr.onclick = () => prepareTransferForNeed(n.cat_id, shortfall || needAmt, n.note);
+          box.appendChild(fundGrid);
+        }
+
+        if ((n.user_id === STATE.user.id || isAdmin) && (n.status === 'FUNDED' || n.status === 'OPEN')) {
+          const bClaim = addText(box, 'button', 'صرف الطلب', 'ok');
+          bClaim.onclick = () => openClaimNeedSheet(n);
+        }
+        needsDiv.appendChild(box);
+      });
+    }
+
+    const loansDiv = document.getElementById('loansList');
+    clearEl(loansDiv);
+    const openLoans = STATE.loans.filter(l => l.status === 'OPEN');
+    if (!openLoans.length) {
+      addText(loansDiv, 'p', 'لا توجد سلف مفتوحة').style.color = '#64748b';
+    } else {
+      openLoans.forEach(l => {
+        const item = document.createElement('div');
+        item.className = 'feed-row';
+        const info = document.createElement('div');
+        addText(info, 'strong', `المستفيد: ${l.borrower_name}`);
+        if (l.created_by) addText(info, 'span', ` • أنشأها: ${l.created_by}`, 'badge');
+        if (l.notes) addText(info, 'div', l.notes).style.cssText = 'color:#475569; margin-top:2px;';
+        const statsLine = `أصل السلفة: ${Number(l.amount).toLocaleString()} • المرجَع: ${Number(l.repaid_amount || 0).toLocaleString()} • المتبقي: ${Number(l.remaining_amount).toLocaleString()} دج`;
+        addText(info, 'div', statsLine).style.cssText = 'font-weight:700; color:#0f766e; margin-top:3px;';
+        const btn = addText(item, 'button', 'إرجاع دفعة');
+        btn.style.cssText = 'width:auto; padding:7px 12px; margin:0;';
+        btn.onclick = () => openRepayLoanSheet(l.loan_id, l.borrower_name, l.remaining_amount);
+        item.insertBefore(info, btn);
+        loansDiv.appendChild(item);
+      });
+    }
+
+    const repFeed = document.getElementById('repaymentsFeed');
+    clearEl(repFeed);
+    if (!STATE.loanRepayments.length) {
+      addText(repFeed, 'p', 'لا يوجد إرجاع مسجل').style.color = '#64748b';
+    } else {
+      STATE.loanRepayments.slice(0, 30).forEach(r => {
+        const row = document.createElement('div');
+        row.className = 'feed-row';
+        const left = document.createElement('div');
+        addText(left, 'strong', r.borrower_name);
+        addText(left, 'div', `${r.date ? new Date(r.date).toLocaleDateString('ar-DZ') : ''} • سجلها ${r.recorded_by}`).style.color = '#64748b';
+        const right = addText(row, 'strong', `+${Number(r.amount).toLocaleString()} دج`);
+        right.style.color = 'var(--ok)';
+        row.insertBefore(left, right);
+        repFeed.appendChild(row);
+      });
+    }
+
+    if (isAdmin) {
+      const wList = document.getElementById('weightsSummaryList');
+      clearEl(wList);
+      (STATE.memberWeights || []).forEach(m => {
+        const row = document.createElement('div');
+        row.className = 'feed-row';
+        addText(row, 'span', m.name);
+        addText(row, 'strong', `${m.weight_pct}%`).style.color = 'var(--primary)';
+        wList.appendChild(row);
+      });
+
+      const reqListDiv = document.getElementById('adminUserRequestsList');
+      clearEl(reqListDiv);
+      const pendingUsers = STATE.userRequests || [];
+      if (!pendingUsers.length) {
+        addText(reqListDiv, 'p', 'لا توجد طلبات').style.color = '#64748b';
+      } else {
+        pendingUsers.forEach(ur => {
+          const box = document.createElement('div'); box.className = 'card'; box.style.background = '#f8fafc';
+          addText(box, 'strong', `${ur.name} — ${ur.email}`);
+          const roleSel = document.createElement('select');
+          const optM = document.createElement('option'); optM.value = 'member'; optM.textContent = 'عضو';
+          const optA = document.createElement('option'); optA.value = 'admin'; optA.textContent = 'مسؤول';
+          roleSel.appendChild(optM); roleSel.appendChild(optA); box.appendChild(roleSel);
+          const grid = document.createElement('div'); grid.className = 'grid-2';
+          const bAcc = addText(grid, 'button', 'قبول');
+          const bRej = addText(grid, 'button', 'رفض', 'danger');
+          bAcc.onclick = async () => {
+            bAcc.disabled = true; bRej.disabled = true;
+            try {
+              const res = await callApi('adminAction', {
+                sessionToken: SESSION_TOKEN,
+                action: 'APPROVE_USER',
+                payload: { reqId: ur.req_id, role: roleSel.value },
+                requestId: makeReqId()
+              });
+              showToastModal('الحسابات', res.message);
+              refreshData();
+            } catch (err) {
+              bAcc.disabled = false; bRej.disabled = false;
+              handleError(null, err);
+            }
+          };
+          bRej.onclick = async () => {
+            bAcc.disabled = true; bRej.disabled = true;
+            try {
+              const res = await callApi('adminAction', {
+                sessionToken: SESSION_TOKEN,
+                action: 'REJECT_USER',
+                payload: { reqId: ur.req_id },
+                requestId: makeReqId()
+              });
+              showToastModal('الحسابات', res.message);
+              refreshData();
+            } catch (err) {
+              bAcc.disabled = false; bRej.disabled = false;
+              handleError(null, err);
+            }
+          };
+          box.appendChild(grid); reqListDiv.appendChild(box);
+        });
+      }
+
+      const admCatDiv = document.getElementById('adminCatList');
+      clearEl(admCatDiv);
+      STATE.categories.forEach(c => {
+        const pts = Number(c.percentage || 0);
+        const sharePct = getRelativeSharePct(c);
+        const item = document.createElement('div'); item.className = 'feed-row';
+        const info = document.createElement('div');
+        addText(info, 'strong', (c.parent_id ? '↳ ' : '') + c.name + (c.parent_id ? ' (فرع)' : ''));
+        if (c.description) addText(info, 'div', c.description).style.color = '#475569';
+        const capTxt = (c.cap !== null) ? Number(c.cap).toLocaleString() : 'بلا سقف';
+        addText(info, 'small', `${pts} ن (${sharePct}%) • سقف ${capTxt} • حد ${Number(c.approval_limit).toLocaleString()} • ${c.active ? 'نشط' : 'معطّل'}`);
+        const actions = document.createElement('div'); actions.style.cssText = 'display:flex; gap:6px;';
+        const bEdit = addText(actions, 'button', 'تعديل');
+        bEdit.style.cssText = 'width:auto; padding:6px 10px; margin:0;';
+        bEdit.onclick = () => fillCategoryForm(c);
+        if (c.cat_id !== 'SURPLUS') {
+          const bToggle = addText(actions, 'button', c.active ? 'تعطيل' : 'تفعيل', c.active ? 'warn' : 'secondary');
+          bToggle.style.cssText = 'width:auto; padding:6px 10px; margin:0;';
+          bToggle.onclick = () => toggleCategoryStatus(c.cat_id);
+        }
+        item.appendChild(info); item.appendChild(actions); admCatDiv.appendChild(item);
+      });
+
+      const admResDiv = document.getElementById('adminReservedList');
+      clearEl(admResDiv);
+      if (!reservedReqs.length) {
+        addText(admResDiv, 'p', 'لا يوجد محجوز').style.color = '#64748b';
+      } else {
+        reservedReqs.forEach(a => {
+          const box = document.createElement('div'); box.className = 'card'; box.style.background = '#fffbeb';
+          addText(box, 'strong', `${a.user_name} — ${Number(a.amount).toLocaleString()} دج (${a.cat_name})`);
+          addText(box, 'div', formatRequestSummary(a));
+          const btnGrid = document.createElement('div'); btnGrid.className = 'grid-2';
+          addText(btnGrid, 'button', 'تأكيد الصرف').onclick = () => reviewReservedReq(a.req_id, 'CONFIRM_RESERVED');
+          addText(btnGrid, 'button', 'تحرير الحجز', 'danger').onclick = () => reviewReservedReq(a.req_id, 'RELEASE_RESERVED');
+          box.appendChild(btnGrid); admResDiv.appendChild(box);
+        });
+      }
+    }
+    updateCatPctPreview();
+  }
+
+  function openClaimNeedSheet(need) {
+    const activeExpCats = (STATE.categories || []).filter(c => c.active && c.cat_id !== 'SURPLUS');
+    if (!activeExpCats.length) { showToastModal('تنبيه', 'لا يوجد صنف نشط'); return; }
+    document.getElementById('promptSheetTitle').textContent = `صرف طلب توفير (${Number(need.amount).toLocaleString()} دج)`;
+    const body = document.getElementById('promptSheetBody');
+    clearEl(body);
+    addText(body, 'div', need.note).style.marginBottom = '6px';
+    const sel = document.createElement('select');
+    activeExpCats.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.cat_id;
+      opt.textContent = `${c.parent_id ? '↳ ' : ''}${c.name} (متاح ${Number(c.available).toLocaleString()} دج)`;
+      sel.appendChild(opt);
+    });
+    if (need.cat_id && activeExpCats.some(c => c.cat_id === need.cat_id)) sel.value = need.cat_id;
+    body.appendChild(sel);
+    const bGo = addText(body, 'button', 'تأكيد الصرف', 'ok');
+    bGo.onclick = async () => {
+      bGo.disabled = true;
+      try {
+        const res = await callApi('claimNeedAsExpense', {
+          sessionToken: SESSION_TOKEN,
+          needId: need.need_id,
+          overrideCatId: sel.value,
+          requestId: makeReqId()
+        });
+        closeSheet('sheetPrompt');
+        showToastModal('طلب التوفير', res.message);
+        refreshData();
+      } catch (err) {
+        bGo.disabled = false;
+        handleError(null, err);
+      }
+    };
+    openSheet('sheetPrompt');
+  }
+
+  function openRepayLoanSheet(loanId, borrowerName, maxAmt) {
+    document.getElementById('promptSheetTitle').textContent = `إرجاع دفعة من سلفة: ${borrowerName}`;
+    const body = document.getElementById('promptSheetBody');
+    clearEl(body);
+    addText(body, 'div', `المتبقي حالياً: ${Number(maxAmt).toLocaleString()} دج`).style.cssText = 'color:#0f766e; font-weight:700;';
+    const inpAmt = document.createElement('input');
+    inpAmt.type = 'number'; inpAmt.step = 'any'; inpAmt.value = String(maxAmt);
+    const inpNote = document.createElement('input');
+    inpNote.type = 'text'; inpNote.placeholder = 'ملاحظة (اختياري)';
+    body.appendChild(inpAmt); body.appendChild(inpNote);
+    const bPay = addText(body, 'button', 'تأكيد الإرجاع', 'ok');
+    bPay.onclick = async () => {
+      const amt = Number(inpAmt.value);
+      if (!amt || amt <= 0) { showToastModal('تنبيه', 'أدخل مبلغاً صحيحاً'); return; }
+      bPay.disabled = true;
+      try {
+        const res = await callApi('handleLoan', {
+          sessionToken: SESSION_TOKEN,
+          actionType: 'REPAY',
+          loanIdOrBorrower: loanId,
+          amount: amt,
+          notes: inpNote.value.trim(),
+          requestId: makeReqId()
+        });
+        closeSheet('sheetPrompt');
+        showToastModal('السلف', res.message);
+        refreshData();
+      } catch (err) {
+        bPay.disabled = false;
+        handleError(null, err);
+      }
+    };
+    openSheet('sheetPrompt');
+  }
+
+  async function submitQuorumChange() {
+    hideMsg('quorumMsg');
+    const targetPct = Number(document.getElementById('newQuorumInput').value);
+    if (!targetPct || targetPct <= 0 || targetPct >= 100) { showMsg('quorumMsg', 'أدخل نسبة بين 1 و 99', 'err'); return; }
+    const btn = document.getElementById('reqQuorumBtn');
+    btn.disabled = true;
+    try {
+      const res = await callApi('requestQuorumChange', {
+        sessionToken: SESSION_TOKEN,
+        targetPct,
+        requestId: makeReqId()
+      });
+      btn.disabled = false;
+      showMsg('quorumMsg', res.message, 'ok');
+      document.getElementById('newQuorumInput').value = '';
+      refreshData();
+    } catch (err) {
+      btn.disabled = false;
+      handleError('quorumMsg', err);
+    }
+  }
+
+  function fillCategoryForm(c) {
+    hideMsg('catManageMsg');
+    document.getElementById('editCatId').value = c.cat_id;
+    document.getElementById('catNameInput').value = c.name;
+    document.getElementById('catDescInput').value = c.description || '';
+    document.getElementById('catParentInput').value = c.parent_id || '';
+    document.getElementById('catPctInput').value = c.percentage;
+    document.getElementById('catCapInput').value = (c.cap === null) ? '' : c.cap;
+    document.getElementById('catLimitInput').value = c.approval_limit;
+    document.getElementById('catActiveInput').value = c.active ? 'TRUE' : 'FALSE';
+    updateCatPctPreview();
+  }
+
+  function resetCategoryForm() {
+    hideMsg('catManageMsg');
+    const defLimit = (STATE && STATE.defaultApprovalLimit) ? STATE.defaultApprovalLimit : 2900;
+    document.getElementById('editCatId').value = '';
+    document.getElementById('catNameInput').value = '';
+    document.getElementById('catDescInput').value = '';
+    document.getElementById('catParentInput').value = '';
+    document.getElementById('catPctInput').value = '';
+    document.getElementById('catCapInput').value = '';
+    document.getElementById('catLimitInput').value = String(defLimit);
+    document.getElementById('catActiveInput').value = 'TRUE';
+    updateCatPctPreview();
+  }
+
+  async function saveCategoryForm() {
+    hideMsg('catManageMsg');
+    const name = document.getElementById('catNameInput').value.trim();
+    const description = document.getElementById('catDescInput').value.trim();
+    const parent_id = document.getElementById('catParentInput').value;
+    const pct = document.getElementById('catPctInput').value;
+    const capRaw = document.getElementById('catCapInput').value;
+    const limitRaw = document.getElementById('catLimitInput').value;
+    const active = document.getElementById('catActiveInput').value === 'TRUE';
+    const catId = document.getElementById('editCatId').value.trim();
+    if (!name) { showMsg('catManageMsg', 'أدخل الاسم', 'err'); return; }
+    const defLimit = (STATE && STATE.defaultApprovalLimit) ? STATE.defaultApprovalLimit : 2900;
+    const btn = document.getElementById('saveCatBtn'); btn.disabled = true;
+    try {
+      const res = await callApi('adminAction', {
+        sessionToken: SESSION_TOKEN,
+        action: 'SAVE_CATEGORY',
+        payload: {
+          catId: catId || null,
+          name,
+          description,
+          parent_id,
+          percentage: pct === '' ? 0 : Number(pct),
+          cap: capRaw === '' ? '' : Number(capRaw),
+          approval_limit: limitRaw === '' ? defLimit : Number(limitRaw),
+          active
+        },
+        requestId: makeReqId()
+      });
+      btn.disabled = false;
+      showMsg('catManageMsg', res.message, 'ok');
+      resetCategoryForm();
+      refreshData();
+    } catch (err) {
+      btn.disabled = false;
+      handleError('catManageMsg', err);
+    }
+  }
+
+  async function toggleCategoryStatus(catId) {
+    try {
+      const res = await callApi('adminAction', {
+        sessionToken: SESSION_TOKEN,
+        action: 'TOGGLE_CATEGORY',
+        payload: { catId },
+        requestId: makeReqId()
+      });
+      showToastModal('الصنف', res.message);
+      refreshData();
+    } catch (err) {
+      handleError(null, err);
+    }
+  }
+
+  function toggleTargetCat() {
+    document.getElementById('targetCatWrap').classList.toggle('hidden', document.getElementById('contribMode').value !== 'DIRECT');
+  }
+
+  async function submitCategorySuggestion() {
+    hideMsg('sugCatMsg');
+    const name = document.getElementById('sugCatName').value.trim();
+    const description = document.getElementById('sugCatDesc').value.trim();
+    const parentId = document.getElementById('sugCatParent').value;
+    const capRaw = document.getElementById('sugCatCap').value;
+    const limitRaw = document.getElementById('sugCatLimit').value;
+    if (!name || !description) { showMsg('sugCatMsg', 'أدخل اسم الصنف ووصفه', 'err'); return; }
+    const btn = document.getElementById('sugCatBtn');
+    btn.disabled = true;
+    try {
+      const res = await callApi('suggestCategory', {
+        sessionToken: SESSION_TOKEN,
+        name,
+        description,
+        parentId,
+        cap: capRaw === '' ? '' : Number(capRaw),
+        approvalLimit: limitRaw === '' ? '' : Number(limitRaw),
+        requestId: makeReqId()
+      });
+      btn.disabled = false;
+      document.getElementById('sugCatName').value = '';
+      document.getElementById('sugCatDesc').value = '';
+      document.getElementById('sugCatCap').value = '';
+      document.getElementById('sugCatLimit').value = '';
+      closeSheet('sheetAction');
+      showToastModal('اقتراح صنف', res.message);
+      refreshData();
+    } catch (err) {
+      btn.disabled = false;
+      handleError('sugCatMsg', err);
+    }
+  }
+
+  async function submitReminder() {
+    hideMsg('remMsg');
+    const freq = document.getElementById('remFreq').value;
+    const title = document.getElementById('remTitle').value.trim();
+    let remindDate = '';
+    if (freq === 'DAYS') {
+      const nDays = Number(document.getElementById('remEveryDays').value);
+      const startD = document.getElementById('remDaysStart').value.trim();
+      if (!nDays || nDays < 1) { showMsg('remMsg', 'أدخل عدد أيام صحيحاً (1 فأكثر)', 'err'); return; }
+      remindDate = startD ? `DAYS:${nDays}:${startD}` : `DAYS:${nDays}`;
+    } else if (freq === 'WEEKLY') {
+      remindDate = 'WEEK:' + document.getElementById('remWeekday').value;
+    } else if (freq === 'MONTHS') {
+      const nMonths = Number(document.getElementById('remEveryMonths').value);
+      const startM = document.getElementById('remMonthsStart').value.trim();
+      if (!nMonths || nMonths < 1) { showMsg('remMsg', 'أدخل عدد أشهر صحيحاً (1 فأكثر)', 'err'); return; }
+      remindDate = startM ? `MONTHS:${nMonths}:${startM}` : `MONTHS:${nMonths}`;
+    } else if (freq === 'MONTHLY') {
+      remindDate = 'DAY:' + document.getElementById('remMonthDay').value;
+    } else if (freq === 'ONCE') {
+      remindDate = document.getElementById('remDateOnce').value.trim();
+      if (!remindDate) { showMsg('remMsg', 'اختر التاريخ', 'err'); return; }
+    }
+    if (!title) { showMsg('remMsg', 'أدخل عنوان التذكير', 'err'); return; }
+    const btn = document.getElementById('remBtn');
+    btn.disabled = true;
+    try {
+      const res = await callApi('addReminder', {
+        sessionToken: SESSION_TOKEN,
+        remindDate,
+        title,
+        requestId: makeReqId()
+      });
+      btn.disabled = false;
+      showMsg('remMsg', res.message, 'ok');
+      document.getElementById('remTitle').value = '';
+      refreshData();
+    } catch (err) {
+      btn.disabled = false;
+      handleError('remMsg', err);
+    }
+  }
+
+  async function markAllNotifsRead() {
+    try {
+      await callApi('markNotificationsRead', { sessionToken: SESSION_TOKEN, notifIds: null });
+      refreshData();
+    } catch (err) {
+      handleError(null, err);
+    }
+  }
+
+  async function submitUnifiedDeposit() {
+    hideMsg('contribMsg');
+    const dKind = document.getElementById('depositKindVal').value;
+    const mode = document.getElementById('contribMode').value;
+    const targetCatId = document.getElementById('contribCat').value;
+    const amount = Number(document.getElementById('contribAmount').value);
+    const notes = document.getElementById('contribNotes').value;
+    const btn = document.getElementById('contribBtn');
+    if (!amount || amount <= 0) { showMsg('contribMsg', 'أدخل مبلغاً صحيحاً', 'err'); return; }
+    btn.disabled = true;
+    try {
+      if (dKind === 'DEFERRED') {
+        const res = await callApi('addCommitment', {
+          sessionToken: SESSION_TOKEN,
+          amount,
+          mode,
+          targetCatId,
+          notes,
+          requestId: makeReqId()
+        });
+        btn.disabled = false;
+        document.getElementById('contribAmount').value = '';
+        document.getElementById('contribNotes').value = '';
+        closeSheet('sheetAction');
+        showToastModal('الإيداع المؤجل', res.message);
+        refreshData();
+      } else {
+        const res = await callApi('addContribution', {
+          sessionToken: SESSION_TOKEN,
+          amount,
+          mode,
+          targetCatId,
+          notes,
+          requestId: makeReqId()
+        });
+        btn.disabled = false;
+        if (res.status === 'PARTIAL' || res.status === 'FULL') {
+          document.getElementById('contribAmount').value = res.remaining;
+          showMsg('contribMsg', res.message);
+        } else {
+          document.getElementById('contribAmount').value = '';
+          document.getElementById('contribNotes').value = '';
+          closeSheet('sheetAction');
+          showToastModal('الإيداع المباشر', res.message);
+        }
+        refreshData();
+      }
+    } catch (err) {
+      btn.disabled = false;
+      handleError('contribMsg', err);
+    }
+  }
+
+  async function submitUnifiedExpense() {
+    hideMsg('expMsg');
+    const eKind = document.getElementById('expenseKindVal').value;
+    const catId = document.getElementById('expCat').value;
+    const amount = Number(document.getElementById('expAmount').value);
+    const description = document.getElementById('expDesc').value.trim();
+    const btn = document.getElementById('expBtn');
+    if (!amount || amount <= 0 || !description) { showMsg('expMsg', 'أدخل المبلغ والوصف', 'err'); return; }
+    btn.disabled = true;
+    try {
+      if (eKind === 'NEED') {
+        const res = await callApi('createNeed', {
+          sessionToken: SESSION_TOKEN,
+          catId,
+          amount,
+          note: description,
+          requestId: makeReqId()
+        });
+        btn.disabled = false;
+        document.getElementById('expAmount').value = '';
+        document.getElementById('expDesc').value = '';
+        closeSheet('sheetAction');
+        showToastModal('طلب التوفير', res.message);
+        refreshData();
+      } else {
+        const res = await callApi('addExpense', {
+          sessionToken: SESSION_TOKEN,
+          catId,
+          amount,
+          description,
+          requestId: makeReqId()
+        });
+        btn.disabled = false;
+        document.getElementById('expAmount').value = '';
+        document.getElementById('expDesc').value = '';
+        closeSheet('sheetAction');
+        showToastModal('الصرف', res.message);
+        refreshData();
+      }
+    } catch (err) {
+      btn.disabled = false;
+      handleError('expMsg', err);
+    }
+  }
+
+  async function createLoan() {
+    hideMsg('loanMsg');
+    const selVal = document.getElementById('loanBorrowerSelect').value;
+    const borrower = (selVal === '__OTHER__') ? document.getElementById('loanBorrowerOther').value.trim() : selVal;
+    const amount = Number(document.getElementById('loanAmount').value);
+    const notes = document.getElementById('loanNotes').value.trim();
+    const btn = document.getElementById('loanBtn');
+    if (!borrower || !amount || amount <= 0) { showMsg('loanMsg', 'اختر أو أدخل المستفيد والمبلغ', 'err'); return; }
+    btn.disabled = true;
+    try {
+      const res = await callApi('handleLoan', {
+        sessionToken: SESSION_TOKEN,
+        actionType: 'NEW',
+        loanIdOrBorrower: borrower,
+        amount,
+        notes,
+        requestId: makeReqId()
+      });
+      btn.disabled = false;
+      document.getElementById('loanBorrowerOther').value = '';
+      document.getElementById('loanAmount').value = '';
+      document.getElementById('loanNotes').value = '';
+      closeSheet('sheetAction');
+      showToastModal('السلفة', res.message);
+      refreshData();
+    } catch (err) {
+      btn.disabled = false;
+      handleError('loanMsg', err);
+    }
+  }
+
+  async function doTransfer() {
+    const fromId = document.getElementById('transFrom').value;
+    const toId = document.getElementById('transTo').value;
+    const amount = Number(document.getElementById('transAmount').value);
+    const reason = document.getElementById('transReason').value.trim();
+    const btn = document.getElementById('transBtn'); btn.disabled = true;
+    try {
+      const res = await callApi('transferBetweenCategories', {
+        sessionToken: SESSION_TOKEN,
+        fromId,
+        toId,
+        amount,
+        reason,
+        requestId: makeReqId()
+      });
+      btn.disabled = false;
+      showToastModal('التحويل', res.message);
+      document.getElementById('transAmount').value = '';
+      document.getElementById('transReason').value = '';
+      refreshData();
+    } catch (err) {
+      btn.disabled = false;
+      handleError(null, err);
+    }
+  }
+
+  function runAdminTool(action) {
+    openReasonSheet('تأكيد التوزيع', 'اكتب كلمة (نعم) للتأكيد:', async val => {
+      if (val !== 'نعم') return;
+      try {
+        const res = await callApi('adminAction', {
+          sessionToken: SESSION_TOKEN,
+          action,
+          payload: {},
+          requestId: makeReqId()
+        });
+        showToastModal('التوزيع', res.message);
+        refreshData();
+      } catch (err) {
+        handleError(null, err);
+      }
+    });
+  }
+
+  function reviewReservedReq(reqId, action) {
+    if (action === 'RELEASE_RESERVED') {
+      openReasonSheet('تحرير الحجز', 'سبب تحرير المبلغ المحجوز:', async reason => {
+        try {
+          const res = await callApi('adminAction', {
+            sessionToken: SESSION_TOKEN,
+            action,
+            payload: { reqId, reason },
+            requestId: makeReqId()
+          });
+          showToastModal('الحجز', res.message);
+          refreshData();
+        } catch (err) {
+          handleError(null, err);
+        }
+      });
+    } else {
+      (async () => {
+        try {
+          const res = await callApi('adminAction', {
+            sessionToken: SESSION_TOKEN,
+            action,
+            payload: { reqId, reason: '' },
+            requestId: makeReqId()
+          });
+          showToastModal('الصرف', res.message);
+          refreshData();
+        } catch (err) {
+          handleError(null, err);
+        }
+      })();
+    }
+  }
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
+</body>
+</html>
