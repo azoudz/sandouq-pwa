@@ -10,6 +10,8 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f766e'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white'>ص</text></svg>">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f766e'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white'>ص</text></svg>">
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
   <title>الصندوق</title>
   <style>
     :root {
@@ -21,7 +23,7 @@
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; font-size: calc(15px * var(--font-scale)); line-height: 1.45; }
     .container { max-width: 660px; margin: auto; padding: 14px; }
     .card { background: var(--card); border-radius: 14px; padding: 15px; margin-bottom: 13px; box-shadow: 0 1px 4px rgba(15,23,42,0.06); }
-    .header-card { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; text-align: center; position: relative; padding-top: 46px; }
+    .header-card { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; text-align: center; position: relative; padding-top: 12px; }
     .balance-big { font-size: calc(2.1rem * var(--font-scale)); font-weight: 800; margin: 4px 0; letter-spacing: -0.5px; }
     .sub-stats { display: flex; justify-content: space-around; font-size: calc(12.5px * var(--font-scale)); opacity: 0.96; margin-top: 8px; flex-wrap: wrap; gap: 6px; background: rgba(0,0,0,0.14); padding: 8px 10px; border-radius: 10px; }
     input, select, button { width: 100%; padding: 12px 13px; margin-top: 8px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: calc(14.5px * var(--font-scale)); }
@@ -81,6 +83,32 @@
     .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
     .close-x { width: auto; margin: 0; padding: 6px 11px; background: #f1f5f9; color: var(--text); font-size: calc(13px * var(--font-scale)); }
     h3 { font-size: calc(16px * var(--font-scale)); }
+
+    /* ===== تحسينات الجوال ===== */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body { overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: contain;
+           padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+    button, select, input { touch-action: manipulation; }
+    .container { padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+    /* 16px على الأقل كي لا يكبّر iOS الصفحة عند التركيز على حقل */
+    input, select, textarea { font-size: max(16px, calc(14.5px * var(--font-scale))); }
+    .top-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .top-bar .top-icon-btn { position: static; min-height: 40px; justify-content: center; white-space: nowrap; }
+    .top-bar .logout-btn { margin-inline-start: auto; }
+    .nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .nav button { font-size: clamp(10.5px, calc(11px * var(--font-scale)), 13px); min-height: 52px; }
+    .sheet-panel { max-height: 88vh; max-height: 88dvh; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+                   padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .close-x, .fold-btn { min-height: 38px; }
+    .feed-row > *, .cat-top > *, .sub-cat > * { min-width: 0; }
+    body.sheet-open { overflow: hidden; }
+    @media (max-width: 400px) {
+      .container { padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
+      .card { padding: 13px; border-radius: 12px; }
+      .quick-btn { padding: 11px 3px; }
+      .top-bar .top-icon-btn { padding: 7px 9px; }
+      .grid-2 { gap: 6px; }
+    }
   </style>
 </head>
 <body>
@@ -89,8 +117,8 @@
   <div id="loginView" class="card" style="margin-top: 28px;">
     <h2 style="text-align:center; color:var(--primary); margin-top:0;">الصندوق</h2>
     <div id="loginFormBox">
-      <input type="email" id="loginEmail" placeholder="البريد" onkeydown="if(event.key==='Enter') doLogin()">
-      <input type="password" id="loginPin" placeholder="الرمز" inputmode="numeric" onkeydown="if(event.key==='Enter') doLogin()">
+      <input type="email" id="loginEmail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="البريد" onkeydown="if(event.key==='Enter') doLogin()">
+      <input type="password" id="loginPin" autocomplete="current-password" placeholder="الرمز" inputmode="numeric" onkeydown="if(event.key==='Enter') doLogin()">
       <button id="loginBtn" onclick="doLogin()">دخول</button>
       <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
         <button type="button" class="link-btn" onclick="openAuthPanel('reset')">تغيير الرمز</button>
@@ -128,12 +156,14 @@
   <!-- التطبيق -->
   <div id="appView" class="hidden">
     <div class="card header-card">
+      <div class="top-bar">
       <button type="button" class="top-icon-btn bell-btn" onclick="openNotificationsSheet()">
         <span>🔔</span>
         <span id="unreadNotifCount" class="bell-badge hidden">0</span>
       </button>
       <button type="button" class="top-icon-btn scale-btn" id="fontScaleBtn" onclick="cycleUserFontScale()">🔍 خط كبير</button>
       <button type="button" class="top-icon-btn logout-btn" onclick="doLogout()">خروج</button>
+      </div>
       <div style="opacity:0.94;"><span id="userName"></span> • وزنك <strong id="userWeightBadge">0%</strong></div>
       <div class="balance-big"><span id="totalAvailable">0</span> دج</div>
       <div style="opacity:0.92;">المتاح الآن</div>
@@ -226,7 +256,7 @@
         <h3 style="margin:0 0 6px;">أوزان التصويت ونسبة الاعتماد</h3>
         <div id="weightsSummaryList"></div>
         <div class="grid-2" style="margin-top:8px;">
-          <input type="number" id="newQuorumInput" placeholder="النسبة الجديدة %" min="1" max="99">
+          <input type="number" id="newQuorumInput" placeholder="النسبة الجديدة %" min="1" max="99" inputmode="decimal">
           <button type="button" id="reqQuorumBtn" onclick="submitQuorumChange()">طلب تعديل بالإجماع</button>
         </div>
         <div id="quorumMsg" class="msg hidden"></div>
@@ -244,12 +274,12 @@
         <input type="text" id="catDescInput" placeholder="وصف مختصر لما يغطيه هذا الصنف">
         <select id="catParentInput"></select>
         <div class="grid-2">
-          <input type="number" id="catPctInput" placeholder="النقاط" step="any" oninput="updateCatPctPreview()">
+          <input type="number" id="catPctInput" placeholder="النقاط" step="any" oninput="updateCatPctPreview()" inputmode="decimal">
           <input type="text" id="catPctPreview" placeholder="0%" readonly style="background:#f8fafc; color:#475569;">
         </div>
         <div class="grid-2">
-          <input type="number" id="catCapInput" placeholder="السقف (اختياري)" step="any">
-          <input type="number" id="catLimitInput" placeholder="حد الموافقة" step="any">
+          <input type="number" id="catCapInput" placeholder="السقف (اختياري)" step="any" inputmode="decimal">
+          <input type="number" id="catLimitInput" placeholder="حد الموافقة" step="any" inputmode="decimal">
         </div>
         <select id="catActiveInput" onchange="updateCatPctPreview()">
           <option value="TRUE">نشط</option>
@@ -272,7 +302,7 @@
         <h3 style="margin:0 0 6px;">تحويل</h3>
         <select id="transFrom"></select>
         <select id="transTo"></select>
-        <input type="number" id="transAmount" placeholder="المبلغ" step="any">
+        <input type="number" id="transAmount" placeholder="المبلغ" step="any" inputmode="decimal">
         <input type="text" id="transReason" placeholder="السبب">
         <button id="transBtn" onclick="doTransfer()">تحويل</button>
       </div>
@@ -323,7 +353,7 @@
 
     <div id="remDaysWrap">
       <div class="grid-2">
-        <input type="number" id="remEveryDays" min="1" max="365" value="7" placeholder="عدد الأيام (مثلاً 7)" oninput="updateReminderPreview()">
+        <input type="number" id="remEveryDays" min="1" max="365" value="7" placeholder="عدد الأيام (مثلاً 7)" oninput="updateReminderPreview()" inputmode="decimal">
         <input type="date" id="remDaysStart" onchange="updateReminderPreview()">
       </div>
     </div>
@@ -337,7 +367,7 @@
 
     <div id="remMonthsWrap" class="hidden">
       <div class="grid-2">
-        <input type="number" id="remEveryMonths" min="1" max="36" value="1" placeholder="عدد الأشهر (مثلاً 2)" oninput="updateReminderPreview()">
+        <input type="number" id="remEveryMonths" min="1" max="36" value="1" placeholder="عدد الأشهر (مثلاً 2)" oninput="updateReminderPreview()" inputmode="decimal">
         <input type="date" id="remMonthsStart" onchange="updateReminderPreview()">
       </div>
     </div>
@@ -383,7 +413,7 @@
         <option value="DIRECT">مباشر في صنف محدد</option>
       </select>
       <div id="targetCatWrap" class="hidden"><select id="contribCat" onchange="updateActionPreview('deposit')"></select></div>
-      <input type="number" id="contribAmount" placeholder="المبلغ" step="any" oninput="updateActionPreview('deposit')">
+      <input type="number" id="contribAmount" placeholder="المبلغ" step="any" oninput="updateActionPreview('deposit')" inputmode="decimal">
       <input type="text" id="contribNotes" placeholder="ملاحظة">
       <div id="preview_deposit" class="summary-box hidden"></div>
       <button id="contribBtn" onclick="submitUnifiedDeposit()">حفظ الإيداع المؤجل</button>
@@ -404,7 +434,7 @@
 
       <select id="expCat" onchange="onExpenseCategoryChange()"></select>
       <div id="expCatDescBox" class="cat-desc-box"></div>
-      <input type="number" id="expAmount" placeholder="المبلغ" step="any" oninput="updateActionPreview('expense')">
+      <input type="number" id="expAmount" placeholder="المبلغ" step="any" oninput="updateActionPreview('expense')" inputmode="decimal">
       <input type="text" id="expDesc" placeholder="الوصف">
       <div id="preview_expense" class="summary-box hidden"></div>
       <button id="expBtn" onclick="submitUnifiedExpense()">تأكيد الصرف</button>
@@ -417,7 +447,7 @@
       <div style="color:#475569; margin-top:8px;">منشئ السلفة: <strong id="loanCreatorLabel"></strong></div>
       <select id="loanBorrowerSelect" onchange="toggleOtherBorrower()"></select>
       <input type="text" id="loanBorrowerOther" class="hidden" placeholder="اكتب اسم المستفيد من السلفة">
-      <input type="number" id="loanAmount" placeholder="المبلغ" step="any" oninput="updateActionPreview('loan')">
+      <input type="number" id="loanAmount" placeholder="المبلغ" step="any" oninput="updateActionPreview('loan')" inputmode="decimal">
       <input type="text" id="loanNotes" placeholder="ملاحظة">
       <div id="preview_loan" class="summary-box hidden"></div>
       <button id="loanBtn" onclick="createLoan()">طلب سلفة</button>
@@ -431,8 +461,8 @@
       <input type="text" id="sugCatDesc" placeholder="وصف الصنف (ما الذي يغطيه؟)">
       <select id="sugCatParent"></select>
       <div class="grid-2">
-        <input type="number" id="sugCatCap" placeholder="سقف مقترح (اختياري)" step="any">
-        <input type="number" id="sugCatLimit" placeholder="حد الموافقة (اختياري)" step="any">
+        <input type="number" id="sugCatCap" placeholder="سقف مقترح (اختياري)" step="any" inputmode="decimal">
+        <input type="number" id="sugCatLimit" placeholder="حد الموافقة (اختياري)" step="any" inputmode="decimal">
       </div>
       <button id="sugCatBtn" onclick="submitCategorySuggestion()">إرسال الاقتراح للتصويت</button>
       <div id="sugCatMsg" class="msg hidden"></div>
@@ -582,10 +612,12 @@
   function openSheet(id) {
     const el = document.getElementById(id);
     if (el) el.classList.remove('hidden');
+    document.body.classList.add('sheet-open');
   }
   function closeSheet(id) {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
+    if (!document.querySelector('.sheet-backdrop:not(.hidden)')) document.body.classList.remove('sheet-open');
   }
   function backdropClose(ev, id) { if (ev.target && ev.target.id === id) closeSheet(id); }
 
