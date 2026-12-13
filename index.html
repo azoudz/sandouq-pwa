@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#ffffff">
   <link rel="manifest" href="./manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -109,9 +109,28 @@
       .top-bar .top-icon-btn { padding: 7px 9px; }
       .grid-2 { gap: 6px; }
     }
+
+    /* ===== شاشة البدء ===== */
+    html { background: #ffffff; }
+    #splash { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+              background: linear-gradient(160deg, #0f766e, #115e59); color: #fff; transition: opacity .25s ease; }
+    #splash.gone { opacity: 0; pointer-events: none; }
+    #splash .logo { width: 84px; height: 84px; border-radius: 22px; background: rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: 800; }
+    #splash .spin { width: 26px; height: 26px; border: 3px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: sp .8s linear infinite; }
+    @keyframes sp { to { transform: rotate(360deg); } }
+    #syncBar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 150; background: linear-gradient(90deg, transparent, #14b8a6, transparent); background-size: 50% 100%; background-repeat: no-repeat; animation: sb 1.1s ease-in-out infinite; }
+    @keyframes sb { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+
+    #updateBanner { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 120; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+                    background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); font-size: 14px; }
+    #updateBanner button { width: auto; margin: 0; padding: 7px 14px; background: #14b8a6; color: #04302c; border-radius: 9px; font-weight: 700; }
+    .badge { white-space: normal; }
   </style>
 </head>
 <body>
+<div id="updateBanner" class="hidden"><span>يتوفر إصدار أحدث من التطبيق</span><button type="button" onclick="location.reload()">تحديث الآن</button></div>
+<div id="splash"><div class="logo">ص</div><div style="font-weight:700;font-size:20px;">الصندوق</div><div class="spin"></div></div>
+<div id="syncBar" class="hidden"></div>
 <div class="container">
   <!-- شاشة الدخول -->
   <div id="loginView" class="card" style="margin-top: 28px;">
@@ -161,16 +180,16 @@
         <span>🔔</span>
         <span id="unreadNotifCount" class="bell-badge hidden">0</span>
       </button>
-      <button type="button" class="top-icon-btn scale-btn" id="fontScaleBtn" onclick="cycleUserFontScale()">🔍 خط كبير</button>
+      <button type="button" class="top-icon-btn scale-btn" id="fontScaleBtn" onclick="cycleUserFontScale()">🔍 تكبير الخط</button>
       <button type="button" class="top-icon-btn logout-btn" onclick="doLogout()">خروج</button>
       </div>
-      <div style="opacity:0.94;"><span id="userName"></span> • وزنك <strong id="userWeightBadge">0%</strong></div>
+      <div style="opacity:0.94;"><span id="userName"></span> • وزن تصويتك <strong id="userWeightBadge">0%</strong></div>
       <div class="balance-big"><span id="totalAvailable">0</span> دج</div>
       <div style="opacity:0.92;">المتاح الآن</div>
       <div class="sub-stats">
         <span>الإجمالي: <strong id="totalBalance">0</strong></span>
         <span>محجوز: <strong id="totalReserved">0</strong></span>
-        <span>مؤجل: <strong id="totalCommitments">0</strong></span>
+        <span>إيداع مؤجل: <strong id="totalCommitments">0</strong></span>
       </div>
     </div>
 
@@ -192,7 +211,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <h3 style="margin:0;">الأصناف</h3>
           <div style="display:flex; gap:6px;">
-            <button type="button" id="toggleAllSubsBtn" class="ghost" style="width:auto; padding:5px 10px; margin:0;" onclick="toggleAllSubcategories()">فتح الفروع</button>
+            <button type="button" id="toggleAllSubsBtn" class="ghost" style="width:auto; padding:5px 10px; margin:0;" onclick="toggleAllSubcategories()">عرض الفروع</button>
             <button type="button" class="ghost" style="width:auto; padding:5px 10px; margin:0;" onclick="toggleCategoryDetails()">التفاصيل</button>
           </div>
         </div>
@@ -484,20 +503,30 @@
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbyN7KJfwofYMV5XXQH4zwFLqXkIRJMG59BwmhKOx598ZQUd6oXEhg7SkD83c_k5OSpKCQ/exec";
 
+  // عند فتح التطبيق من رابط Apps Script تتوفر google.script.run (أسرع ولا تحتاج CORS)، وإلا نستخدم fetch (GitHub)
+  const IN_APPS_SCRIPT = !!(window.google && window.google.script && window.google.script.run);
+  function unwrapApiReply(json) {
+    if (!json || json.ok === false) throw new Error((json && json.error) ? json.error : "حدث خطأ في الاتصال بالخادم");
+    return json.data;
+  }
   async function callApi(action, payload = {}) {
+    if (IN_APPS_SCRIPT) {
+      return new Promise((resolve, reject) => {
+        window.google.script.run
+          .withSuccessHandler(txt => {
+            try { resolve(unwrapApiReply(JSON.parse(txt))); } catch (e) { reject(e); }
+          })
+          .withFailureHandler(err => reject(new Error((err && err.message) || "تعذر الاتصال بالخادم")))
+          .apiCall(JSON.stringify({ action, payload }));
+      });
+    }
     const response = await fetch(API_URL, {
       method: "POST",
       redirect: "follow",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8"
-      },
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action, payload })
     });
-    const json = await response.json();
-    if (!json || json.ok === false) {
-      throw new Error((json && json.error) ? json.error : "حدث خطأ في الاتصال بالخادم");
-    }
-    return json.data;
+    return unwrapApiReply(await response.json());
   }
 
   let STATE = null;
@@ -508,9 +537,9 @@
   const SEEN_BROWSER_NOTIFS = new Set();
   const WEEKDAY_NAMES = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   const FONT_SCALE_PRESETS = [
-    { scale: 1.08, navIcon: 22, label: '🔍 خط كبير' },
-    { scale: 1.24, navIcon: 26, label: '🔍 خط أكبر' },
-    { scale: 1.40, navIcon: 30, label: '🔍 خط عادي' }
+    { scale: 1.08, navIcon: 22, label: '🔍 تكبير الخط' },
+    { scale: 1.24, navIcon: 26, label: '🔍 تكبير أكثر' },
+    { scale: 1.40, navIcon: 30, label: '🔍 الخط العادي' }
   ];
   let FONT_SCALE_IDX = 0;
 
@@ -860,19 +889,37 @@
   }
 
   function requestBrowserPushIfNeeded() {
+    if (IN_APPS_SCRIPT) return; // الإشعارات غير متاحة داخل إطار Apps Script
     if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission().catch(() => {});
     }
   }
 
+  const SEEN_KEY = 'SANDOUQ_SEEN_NOTIFS_v1';
+  let SKIP_SYSTEM_NOTIFY = false;
+  function loadSeenNotifs() { try { const r = localStorage.getItem(SEEN_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+  function saveSeenNotifs() { try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(SEEN_BROWSER_NOTIFS).slice(-300))); } catch (e) {} }
+  function showSystemNotification(title, body, tag) {
+    // الأندرويد لا يسمح بـ new Notification() داخل التطبيقات المثبّتة؛ الصحيح عبر registration.showNotification
+    const fallback = () => { try { new Notification(title, { body }); } catch (e) {} };
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready
+        .then(reg => reg.showNotification(title, { body, tag, dir: 'rtl', lang: 'ar', icon: './icon-192.png', badge: './icon-192.png' }))
+        .catch(fallback);
+    } else fallback();
+  }
   function dispatchBrowserNotifications(items) {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (IN_APPS_SCRIPT) return;
+    const stored = loadSeenNotifs();
+    const firstRun = (stored === null);
+    if (stored && SEEN_BROWSER_NOTIFS.size === 0) stored.forEach(id => SEEN_BROWSER_NOTIFS.add(id));
+    const canShow = ('Notification' in window) && Notification.permission === 'granted' && !SKIP_SYSTEM_NOTIFY && !firstRun;
     (items || []).forEach(n => {
-      if (n.unread && !SEEN_BROWSER_NOTIFS.has(n.notif_id)) {
-        SEEN_BROWSER_NOTIFS.add(n.notif_id);
-        try { new Notification(n.title || 'الصندوق', { body: n.body || '' }); } catch (e) {}
-      }
+      if (SEEN_BROWSER_NOTIFS.has(n.notif_id)) return;
+      SEEN_BROWSER_NOTIFS.add(n.notif_id);
+      if (canShow && n.unread) showSystemNotification(n.title || 'الصندوق', n.body || '', n.notif_id);
     });
+    saveSeenNotifs();
   }
 
   function openAuthPanel(mode) {
@@ -973,7 +1020,7 @@
         const p = JSON.parse(req.details || '{}');
         const catTitle = p.name || req.cat_name || '';
         const catDesc = (p.description || '').trim();
-        return catDesc ? `صنف مقترح: (${catTitle}) — ${catDesc}` : `صنف مقترح: (${catTitle})`;
+        return catDesc ? `اقتراح صنف جديد باسم «${catTitle}» — ${catDesc}` : `اقتراح صنف جديد باسم «${catTitle}»`;
       } catch (e) { return req.details; }
     }
     if (req.req_type === 'CHILD_TO_PARENT_TRANSFER') {
@@ -999,10 +1046,27 @@
     try { return localStorage.getItem(STORAGE_KEY) || null; } catch (e) { return null; }
   }
 
+  const CACHE_KEY = 'SANDOUQ_STATE_CACHE_v1';
+  function cacheState(d) {
+    try { const c = Object.assign({}, d); delete c.sessionToken; localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {}
+  }
+  function readCachedState() {
+    try { const r = localStorage.getItem(CACHE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; }
+  }
+  function clearCachedState() { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} }
+  function hideSplash() {
+    const sp = document.getElementById('splash');
+    if (!sp || sp.classList.contains('gone')) return;
+    sp.classList.add('gone');
+    setTimeout(() => sp.classList.add('hidden'), 300);
+  }
+  function setSyncing(on) { document.getElementById('syncBar').classList.toggle('hidden', !on); }
+
   function enterAppWithData(data) {
     SESSION_TOKEN = data.sessionToken || SESSION_TOKEN;
     if (SESSION_TOKEN) saveStoredToken(SESSION_TOKEN);
     STATE = data;
+    cacheState(data);
     loadUserFontScale();
     initReminderControls();
     toggleReminderScheduleInputs();
@@ -1012,6 +1076,7 @@
     document.getElementById('bottomNav').classList.remove('hidden');
     requestBrowserPushIfNeeded();
     renderApp();
+    hideSplash();
   }
 
   async function doLogin() {
@@ -1032,7 +1097,7 @@
 
   function doLogout(silent) {
     const tok = SESSION_TOKEN || getStoredToken();
-    SESSION_TOKEN = null; STATE = null; saveStoredToken(null);
+    SESSION_TOKEN = null; STATE = null; saveStoredToken(null); clearCachedState(); setSyncing(false); hideSplash();
     if (tok && !silent) {
       callApi('logoutUser', { sessionToken: tok }).catch(() => {});
     }
@@ -1049,23 +1114,51 @@
     initReminderControls();
     toggleReminderScheduleInputs();
     const saved = getStoredToken();
-    if (!saved) return;
+    if (!saved) { hideSplash(); return; }
     SESSION_TOKEN = saved;
     document.getElementById('loginView').classList.add('hidden');
+    const cached = readCachedState();
+    if (cached && cached.user) { SKIP_SYSTEM_NOTIFY = true; try { enterAppWithData(cached); } finally { SKIP_SYSTEM_NOTIFY = false; } } // عرض فوري لآخر بيانات محفوظة
+    // مهلة أمان: إن تأخر الخادم ولا توجد بيانات محفوظة نعرض شاشة الدخول
+    const failsafe = setTimeout(() => {
+      if (!STATE) { document.getElementById('loginView').classList.remove('hidden'); hideSplash(); }
+    }, 20000);
+    setSyncing(true);
     try {
       const data = await callApi('getDashboardData', { sessionToken: saved });
       enterAppWithData(data);
     } catch (e) {
-      doLogout(true);
+      const msg = (e && e.message) ? e.message : '';
+      if (msg.indexOf('الجلسة') !== -1 || msg.indexOf('انتهت') !== -1 || msg.indexOf('نشط') !== -1) {
+        doLogout(true);
+      } else if (!STATE) {
+        // لا اتصال ولا بيانات محفوظة: شاشة الدخول مع إبقاء الرمز
+        document.getElementById('loginView').classList.remove('hidden');
+        hideSplash();
+      } // وإلا نبقى على البيانات المحفوظة دون تسجيل خروج
+    } finally {
+      clearTimeout(failsafe);
+      setSyncing(false);
     }
   }
   window.addEventListener('DOMContentLoaded', restoreSessionOnLoad);
+  let LAST_REFRESH_MS = Date.now();
+  function autoRefresh(minGapMs) {
+    if (!SESSION_TOKEN || !STATE || document.visibilityState !== 'visible') return;
+    if (document.body.classList.contains('sheet-open')) return;
+    if (Date.now() - LAST_REFRESH_MS < minGapMs) return;
+    LAST_REFRESH_MS = Date.now();
+    refreshData();
+  }
+  setInterval(() => autoRefresh(55000), 60000);
+  document.addEventListener('visibilitychange', () => autoRefresh(20000));
 
   async function refreshData() {
     if (!SESSION_TOKEN) return;
     try {
       const data = await callApi('getDashboardData', { sessionToken: SESSION_TOKEN });
       STATE = data;
+      cacheState(data);
       renderApp();
     } catch (err) {
       handleError(null, err);
@@ -1176,16 +1269,16 @@
     box.style.background = '#f8fafc';
     const tMap = {
       'LOAN': 'سلفة',
-      'QUORUM_CHANGE': 'نسبة الموافقة',
-      'CHILD_TO_PARENT_TRANSFER': 'تحويل',
-      'CATEGORY_SUGGESTION': 'صنف مقترح',
+      'QUORUM_CHANGE': 'تعديل نسبة الموافقة',
+      'CHILD_TO_PARENT_TRANSFER': 'تحويل إلى الصنف الأصل',
+      'CATEGORY_SUGGESTION': 'اقتراح صنف جديد',
       'EXPENSE': 'صرف'
     };
     const tLabel = tMap[a.req_type] || 'طلب';
     addText(box, 'span', tLabel, 'badge');
     const progLabel = a.is_unanimous
-      ? `إجماع: ${a.approved_count}/${a.required_count}`
-      : `${a.approved_weight_pct}% / ${a.target_pct}% (${a.approved_count}/${a.required_count})`;
+      ? `يتطلب موافقة الجميع — وافق ${a.approved_count} من ${a.required_count}`
+      : `وافق ${a.approved_count} من ${a.required_count} • الوزن ${a.approved_weight_pct}٪ (المطلوب أكثر من ${a.target_pct}٪)`;
     addText(box, 'span', progLabel, 'badge badge-res');
     const amtText = (a.req_type === 'QUORUM_CHANGE')
       ? `${a.amount}%`
@@ -1239,7 +1332,7 @@
     box.appendChild(btnGrid);
 
     if (isAdmin) {
-      const bCancel = addText(box, 'button', 'إلغاء إداري', 'ghost');
+      const bCancel = addText(box, 'button', 'إلغاء الطلب (للمسؤول)', 'ghost');
       bCancel.onclick = () => {
         openReasonSheet('إلغاء الطلب', 'سبب الإلغاء:', async reason => {
           bCancel.disabled = true;
@@ -1407,7 +1500,7 @@
     const toggleAllBtn = document.getElementById('toggleAllSubsBtn');
     if (toggleAllBtn) {
       toggleAllBtn.classList.toggle('hidden', !hasAnySubs);
-      toggleAllBtn.textContent = ALL_SUBS_EXPANDED ? 'طي الفروع' : 'فتح الفروع';
+      toggleAllBtn.textContent = ALL_SUBS_EXPANDED ? 'إخفاء الفروع' : 'عرض الفروع';
     }
 
     const activeDirectItems = [];
@@ -2261,21 +2354,23 @@
   }
 </script>
 <script>
-  if ('serviceWorker' in navigator) {
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
-      refreshing = true;
-      window.location.reload();
+  (function () {
+    if (IN_APPS_SCRIPT) {
+      const l = document.querySelector('link[rel="manifest"]'); if (l) l.remove();
+      return;
+    }
+    if (!('serviceWorker' in navigator) || location.protocol.indexOf('http') !== 0) return;
+    function showUpdateBanner() { const b = document.getElementById('updateBanner'); if (b) b.classList.remove('hidden'); }
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').then(reg => {
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(); });
+        });
+      }).catch(() => {});
     });
-
-    window.addEventListener('load', async () => {
-      try {
-        const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
-        reg.update();
-      } catch (e) {}
-    });
-  }
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'UPDATE_READY') showUpdateBanner(); });
+  })();
 </script>
 </body>
 </html>
