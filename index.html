@@ -127,6 +127,52 @@
     .badge { white-space: normal; }
     .flash { animation: flashBg 2.2s ease; border-radius: 12px; }
     @keyframes flashBg { 0%,60% { box-shadow: 0 0 0 3px #14b8a6; background: #ccfbf1; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+    /* ===== نظام الأزرار ===== */
+    button { min-height: 44px; border-radius: 12px; font-weight: 700; transition: transform .08s ease, background .15s ease, box-shadow .15s ease; box-shadow: 0 1px 2px rgba(15,23,42,.10); }
+    button:active:not(:disabled) { transform: scale(.975); box-shadow: none; }
+    button:focus-visible { outline: 3px solid rgba(20,184,166,.45); outline-offset: 2px; }
+    button.secondary { background: #e6fffa; color: #0f766e; border: 1px solid #99f6e4; box-shadow: none; }
+    button.ok { background: var(--ok); }
+    button.danger { background: #fff; color: #b91c1c; border: 1.5px solid #fca5a5; box-shadow: none; }
+    button.danger:active:not(:disabled) { background: #fef2f2; }
+    button.warn { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; box-shadow: none; }
+    button.ghost { background: transparent; color: #475569; border: 1px solid #e2e8f0; box-shadow: none; }
+    button.btn-sm { width: auto; min-height: 34px; padding: 5px 12px; margin: 0; font-size: calc(12.5px * var(--font-scale)); border-radius: 9px; }
+    .quick-btn { min-height: 0; }
+    .card + .card { margin-top: 0; }
+    /* ===== الإعدادات ===== */
+    .set-sec { font-weight: 800; color: var(--muted); font-size: calc(12.5px * var(--font-scale)); margin: 16px 0 6px; }
+    .set-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; }
+    .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .seg-row button { margin: 0; min-height: 40px; background: #f1f5f9; color: var(--text); border: 1.5px solid #cbd5e1; box-shadow: none; }
+    .seg-row button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .set-row { display: grid; grid-template-columns: 1fr 62px 62px; align-items: center; gap: 6px; padding: 9px 0; border-bottom: 1px solid #eef2f7; }
+    .set-row:last-child { border-bottom: none; }
+    .set-row.head { font-size: calc(11.5px * var(--font-scale)); color: var(--muted); font-weight: 700; padding: 2px 0 6px; }
+    .set-row .c { text-align: center; }
+    .sw { position: relative; display: inline-block; width: 46px; height: 26px; vertical-align: middle; }
+    .sw input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; z-index: 2; }
+    .sw span { position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; transition: background .15s; }
+    .sw span::after { content: ""; position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s; }
+    .sw input:checked + span { background: var(--primary); }
+    .sw input:checked + span::after { transform: translateX(-20px); }
+    .sw input:disabled + span { opacity: .45; }
+    .settings-btn { gap: 6px; }
+    /* ===== الأصناف في الإدارة ===== */
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .card-head h3 { margin: 0; }
+    .cat-form { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 10px 12px 12px; margin-bottom: 12px; }
+    .cat-form .form-title { font-weight: 800; color: #115e59; margin-bottom: 2px; }
+    .cat-block { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: #fff; }
+    .cat-block.off { background: #f8fafc; opacity: .8; }
+    .cat-block-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .cat-block-head .nm { font-weight: 800; }
+    .cat-meta { font-size: calc(12px * var(--font-scale)); color: #64748b; margin-top: 3px; line-height: 1.6; }
+    .cat-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .cat-children { margin-top: 10px; margin-right: 10px; padding-right: 10px; border-right: 3px solid #99f6e4; display: flex; flex-direction: column; gap: 8px; }
+    .cat-child { background: #f8fafc; border: 1px solid #eef2f7; border-radius: 10px; padding: 8px 10px; }
+    .cat-child.off { opacity: .75; }
   </style>
 </head>
 <body>
@@ -182,8 +228,7 @@
         <span>🔔</span>
         <span id="unreadNotifCount" class="bell-badge hidden">0</span>
       </button>
-      <button type="button" class="top-icon-btn scale-btn" id="fontScaleBtn" onclick="cycleUserFontScale()">🔍 تكبير الخط</button>
-      <button type="button" class="top-icon-btn logout-btn" onclick="doLogout()">خروج</button>
+      <button type="button" class="top-icon-btn settings-btn" onclick="openSettingsSheet()"><span>⚙️</span><span>الإعدادات</span></button>
       </div>
       <div style="opacity:0.94;"><span id="userName"></span> • وزن تصويتك <strong id="userWeightBadge">0%</strong></div>
       <div class="balance-big"><span id="totalAvailable">0</span> دج</div>
@@ -289,29 +334,36 @@
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 6px;">الأصناف والفروع</h3>
-        <input type="hidden" id="editCatId">
-        <input type="text" id="catNameInput" placeholder="اسم الصنف">
-        <input type="text" id="catDescInput" placeholder="وصف مختصر لما يغطيه هذا الصنف">
-        <select id="catParentInput"></select>
-        <div class="grid-2">
-          <input type="number" id="catPctInput" placeholder="النقاط" step="any" oninput="updateCatPctPreview()" inputmode="decimal">
-          <input type="text" id="catPctPreview" placeholder="0%" readonly style="background:#f8fafc; color:#475569;">
+        <div class="card-head">
+          <h3>الأصناف والفروع</h3>
+          <button type="button" class="btn-sm" onclick="openCategoryForm('new')">＋ صنف جديد</button>
         </div>
-        <div class="grid-2">
-          <input type="number" id="catCapInput" placeholder="السقف (اختياري)" step="any" inputmode="decimal">
-          <input type="number" id="catLimitInput" placeholder="حد الموافقة" step="any" inputmode="decimal">
+        <div id="catFormWrap" class="cat-form hidden">
+          <div class="form-title" id="catFormTitle">صنف جديد</div>
+          <input type="hidden" id="editCatId">
+          <input type="text" id="catNameInput" placeholder="اسم الصنف">
+          <input type="text" id="catDescInput" placeholder="وصف مختصر لما يغطيه هذا الصنف">
+          <select id="catParentInput"></select>
+          <div class="help-hint" id="catParentHint">اتركه «بلا أصل» لصنف رئيسي، أو اختر صنفاً ليكون هذا فرعاً تحته.</div>
+          <div class="grid-2">
+            <input type="number" id="catPctInput" placeholder="النقاط" step="any" oninput="updateCatPctPreview()" inputmode="decimal">
+            <input type="text" id="catPctPreview" placeholder="0%" readonly style="background:#f8fafc; color:#475569;">
+          </div>
+          <div class="grid-2">
+            <input type="number" id="catCapInput" placeholder="السقف (اختياري)" step="any" inputmode="decimal">
+            <input type="number" id="catLimitInput" placeholder="حد الموافقة" step="any" inputmode="decimal">
+          </div>
+          <select id="catActiveInput" onchange="updateCatPctPreview()">
+            <option value="TRUE">نشط</option>
+            <option value="FALSE">معطّل</option>
+          </select>
+          <div class="grid-2" style="margin-top:6px;">
+            <button id="saveCatBtn" onclick="saveCategoryForm()">حفظ</button>
+            <button type="button" class="ghost" onclick="closeCategoryForm()">إلغاء</button>
+          </div>
+          <div id="catManageMsg" class="msg hidden"></div>
         </div>
-        <select id="catActiveInput" onchange="updateCatPctPreview()">
-          <option value="TRUE">نشط</option>
-          <option value="FALSE">معطّل</option>
-        </select>
-        <div class="grid-2">
-          <button id="saveCatBtn" onclick="saveCategoryForm()">حفظ</button>
-          <button type="button" class="secondary" onclick="resetCategoryForm()">تفريغ</button>
-        </div>
-        <div id="catManageMsg" class="msg hidden"></div>
-        <div id="adminCatList" style="margin-top:10px;"></div>
+        <div id="adminCatList"></div>
       </div>
 
       <div class="card">
@@ -348,7 +400,42 @@
     <span id="navPendingBadge" class="nav-pill hidden">0</span>
   </button>
   <button id="navBtn_tabLoans" onclick="switchTab('tabLoans', this)"><span class="nav-ico">🤝</span><span>السلف</span></button>
-  <button id="navBtn_tabAdmin" class="hidden" onclick="switchTab('tabAdmin', this)"><span class="nav-ico">⚙️</span><span>الإدارة</span></button>
+  <button id="navBtn_tabAdmin" class="hidden" onclick="switchTab('tabAdmin', this)"><span class="nav-ico">🛠️</span><span>الإدارة</span></button>
+</div>
+
+
+<!-- نافذة الإعدادات -->
+<div id="sheetSettings" class="sheet-backdrop hidden" onclick="backdropClose(event, 'sheetSettings')">
+  <div class="sheet-panel" onclick="event.stopPropagation()">
+    <div class="sheet-head">
+      <strong>⚙️ الإعدادات</strong>
+      <button type="button" class="close-x" onclick="closeSheet('sheetSettings')">إغلاق</button>
+    </div>
+    <div class="set-sec" style="margin-top:4px;">الحساب</div>
+    <div class="set-card" id="setAccount"></div>
+
+    <div class="set-sec">حجم الخط</div>
+    <div class="seg-row" id="setFont"></div>
+
+    <div class="set-sec">الإشعارات</div>
+    <div class="set-card" id="setPushBox"></div>
+    <div class="set-card" style="margin-top:8px;">
+      <div class="set-row" style="grid-template-columns:1fr auto; border-bottom:none; padding:4px 0;">
+        <div><strong>استلام الإشعارات بالبريد</strong><div class="help-hint" style="margin:0;">مفتاح عام يوقف كل رسائل البريد إذا أُغلق</div></div>
+        <label class="sw"><input type="checkbox" id="setEmailMaster" onchange="onEmailMasterChange(this.checked)"><span></span></label>
+      </div>
+    </div>
+    <div class="set-card" style="margin-top:8px;">
+      <div class="set-row head"><div>نوع الإشعار</div><div class="c">📱 الهاتف</div><div class="c">✉️ البريد</div></div>
+      <div id="setNotifRows"></div>
+    </div>
+    <div id="setSaveMsg" class="help-hint" style="min-height:18px;"></div>
+
+    <div class="set-sec">التطبيق</div>
+    <button type="button" class="secondary" onclick="refreshAppCache()">🔄 تحديث التطبيق</button>
+    <div class="help-hint">يمسح الذاكرة المؤقتة ويحمّل أحدث إصدار. لا يسجّل خروجك.</div>
+    <button type="button" class="danger" style="margin-top:14px;" onclick="closeSheet('sheetSettings'); doLogout();">تسجيل الخروج</button>
+  </div>
 </div>
 
 <!-- نافذة التنبيهات والتذكيرات العلوية -->
@@ -357,7 +444,6 @@
     <div class="sheet-head">
       <strong>🔔 التنبيهات والتذكيرات</strong>
       <div style="display:flex; gap:6px;">
-        <button type="button" class="ghost" style="width:auto; padding:5px 9px; margin:0;" onclick="markAllNotifsRead()">قراءة الكل</button>
         <button type="button" class="close-x" onclick="closeSheet('sheetNotifications')">إغلاق</button>
       </div>
     </div>
@@ -648,15 +734,125 @@
   function closeSheet(id) {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
+    if (id === 'sheetNotifications') UNREAD_SNAPSHOT = new Set();
     if (!document.querySelector('.sheet-backdrop:not(.hidden)')) document.body.classList.remove('sheet-open');
   }
   function backdropClose(ev, id) { if (ev.target && ev.target.id === id) closeSheet(id); }
 
+
+  // ===== الإعدادات =====
+  const FONT_LABELS = ['عادي', 'كبير', 'أكبر'];
+  let PREFS_TIMER = null;
+  function isAdminUser() { return !!(STATE && String(STATE.user.role).trim() === 'admin'); }
+  function openSettingsSheet() { renderSettings(); openSheet('sheetSettings'); }
+  function pushStatus() {
+    if (IN_APPS_SCRIPT) return { kind: 'na', text: 'إشعارات الهاتف غير متاحة داخل رابط Apps Script. استعمل التطبيق المثبّت من رابط GitHub.' };
+    if (!('Notification' in window)) return { kind: 'na', text: 'هذا المتصفح لا يدعم إشعارات الهاتف.' };
+    if (Notification.permission === 'granted') return { kind: 'on', text: 'إشعارات الهاتف مفعّلة على هذا الجهاز.' };
+    if (Notification.permission === 'denied') return { kind: 'denied', text: 'إشعارات الهاتف محظورة. فعّلها من إعدادات الموقع في المتصفح ثم أعد فتح التطبيق.' };
+    return { kind: 'ask', text: 'إشعارات الهاتف غير مفعّلة على هذا الجهاز.' };
+  }
+  function renderSettings() {
+    if (!STATE) return;
+    const acc = document.getElementById('setAccount'); clearEl(acc);
+    addText(acc, 'strong', STATE.user.name);
+    addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', 'badge');
+    const w = document.getElementById('userWeightBadge'); 
+    addText(acc, 'div', 'وزن تصويتك: ' + (w ? w.textContent : '')).style.cssText = 'color:#64748b; font-size:13px; margin-top:3px;';
+
+    const fontBox = document.getElementById('setFont'); clearEl(fontBox);
+    FONT_LABELS.forEach((lb, i) => {
+      const b = addText(fontBox, 'button', lb); b.type = 'button';
+      if (i === FONT_SCALE_IDX) b.className = 'on';
+      b.onclick = () => { applyFontScaleByIndex(i); renderSettings(); };
+    });
+
+    const pb = document.getElementById('setPushBox'); clearEl(pb);
+    const ps = pushStatus();
+    addText(pb, 'div', (ps.kind === 'on' ? '✅ ' : '🔕 ') + ps.text).style.cssText = 'font-size:13.5px; line-height:1.6;';
+    if (ps.kind === 'ask') {
+      const b = addText(pb, 'button', 'تفعيل إشعارات الهاتف'); b.type = 'button';
+      b.onclick = () => { Notification.requestPermission().then(() => renderSettings()).catch(() => renderSettings()); };
+    } else if (ps.kind === 'on') {
+      const b = addText(pb, 'button', 'إرسال إشعار تجريبي', 'secondary'); b.type = 'button';
+      b.onclick = () => showSystemNotification('الصندوق', 'هذا إشعار تجريبي ✔', 'test-' + Date.now(), '', '');
+    }
+
+    const prefs = STATE.notif_prefs || { emailMaster: true, email: {}, push: {} };
+    const master = document.getElementById('setEmailMaster'); master.checked = !!prefs.emailMaster;
+    const rows = document.getElementById('setNotifRows'); clearEl(rows);
+    (STATE.notif_groups || []).forEach(g => {
+      if (g.adminOnly && !isAdminUser()) return;
+      const row = document.createElement('div'); row.className = 'set-row';
+      addText(row, 'div', g.label);
+      [['push', '📱'], ['email', '✉️']].forEach(([kind]) => {
+        const cell = document.createElement('div'); cell.className = 'c';
+        const lab = document.createElement('label'); lab.className = 'sw';
+        const inp = document.createElement('input'); inp.type = 'checkbox';
+        inp.checked = !!(prefs[kind] && prefs[kind][g.id]);
+        if (kind === 'email') inp.disabled = !prefs.emailMaster;
+        inp.onchange = () => onPrefToggle(kind, g.id, inp.checked);
+        lab.appendChild(inp); lab.appendChild(document.createElement('span'));
+        cell.appendChild(lab); row.appendChild(cell);
+      });
+      rows.appendChild(row);
+    });
+  }
+  function onEmailMasterChange(on) {
+    STATE.notif_prefs = STATE.notif_prefs || { emailMaster: true, email: {}, push: {} };
+    STATE.notif_prefs.emailMaster = !!on;
+    renderSettings(); queuePrefsSave();
+  }
+  function onPrefToggle(kind, gid, on) {
+    STATE.notif_prefs = STATE.notif_prefs || { emailMaster: true, email: {}, push: {} };
+    STATE.notif_prefs[kind][gid] = !!on;
+    queuePrefsSave();
+  }
+  function queuePrefsSave() {
+    const msg = document.getElementById('setSaveMsg');
+    msg.textContent = 'جارٍ الحفظ…'; msg.style.color = '#64748b';
+    clearTimeout(PREFS_TIMER);
+    PREFS_TIMER = setTimeout(async () => {
+      try {
+        const res = await callApi('saveNotificationPrefs', { sessionToken: SESSION_TOKEN, prefs: STATE.notif_prefs });
+        if (res && res.prefs) STATE.notif_prefs = res.prefs;
+        cacheState(STATE);
+        msg.textContent = 'تم الحفظ ✓'; msg.style.color = '#15803d';
+      } catch (err) {
+        msg.textContent = 'تعذّر الحفظ: ' + (err && err.message ? err.message : err); msg.style.color = '#b91c1c';
+      }
+    }, 600);
+  }
+  async function refreshAppCache() {
+    try {
+      if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister()));
+      }
+    } catch (e) {}
+    location.reload();
+  }
+
+  let UNREAD_SNAPSHOT = new Set();
+  function updateBellBadge() {
+    const unreadCount = ((STATE && STATE.notifications) || []).filter(n => n.unread).length;
+    const bellBadge = document.getElementById('unreadNotifCount');
+    bellBadge.textContent = String(unreadCount);
+    bellBadge.classList.toggle('hidden', unreadCount === 0);
+  }
   function openNotificationsSheet() {
     initReminderControls();
     toggleReminderScheduleInputs();
     updateReminderPreview();
     if (!STATE && SESSION_TOKEN) refreshData();
+    const unreadIds = ((STATE && STATE.notifications) || []).filter(n => n.unread).map(n => n.notif_id);
+    UNREAD_SNAPSHOT = new Set(unreadIds); // تبقى مظلّلة أثناء فتح النافذة فقط
+    if (unreadIds.length) {
+      STATE.notifications.forEach(n => { n.unread = false; });
+      updateBellBadge();
+      callApi('markNotificationsRead', { sessionToken: SESSION_TOKEN, notifIds: unreadIds }).catch(() => {});
+    }
+    renderApp();
     openSheet('sheetNotifications');
   }
 
@@ -956,10 +1152,13 @@
     const firstRun = (stored === null);
     if (stored && SEEN_BROWSER_NOTIFS.size === 0) stored.forEach(id => SEEN_BROWSER_NOTIFS.add(id));
     const canShow = ('Notification' in window) && Notification.permission === 'granted' && !SKIP_SYSTEM_NOTIFY && !firstRun;
+    const prefs = STATE && STATE.notif_prefs;
+    const groups = (STATE && STATE.notif_groups) || [];
+    const groupOf = t => { const g = groups.find(x => x.types.indexOf(t) !== -1); return g ? g.id : 'system'; };
     (items || []).forEach(n => {
       if (SEEN_BROWSER_NOTIFS.has(n.notif_id)) return;
       SEEN_BROWSER_NOTIFS.add(n.notif_id);
-      if (canShow && n.unread) showSystemNotification(n.title || 'الصندوق', n.body || '', n.notif_id, n.type, n.ref_id);
+      if (canShow && n.unread && (!prefs || prefs.push[groupOf(n.type)] !== false)) showSystemNotification(n.title || 'الصندوق', n.body || '', n.notif_id, n.type, n.ref_id);
     });
     saveSeenNotifs();
   }
@@ -1486,10 +1685,7 @@
     if (isAdmin) adminTabBtn.classList.remove('hidden');
     else { adminTabBtn.classList.add('hidden'); document.getElementById('tabAdmin').classList.add('hidden'); }
 
-    const unreadCount = (STATE.notifications || []).filter(n => n.unread).length;
-    const bellBadge = document.getElementById('unreadNotifCount');
-    bellBadge.textContent = String(unreadCount);
-    bellBadge.classList.toggle('hidden', unreadCount === 0);
+    updateBellBadge();
 
     const pendingReqs = (STATE.approvals || []).filter(a => a.status === 'PENDING');
     const reservedReqs = (STATE.approvals || []).filter(a => a.status === 'RESERVED');
@@ -1623,7 +1819,7 @@
     } else {
       STATE.notifications.slice(0, 15).forEach(n => {
         const box = document.createElement('div');
-        box.className = 'notif-box' + (n.unread ? ' notif-unread' : '');
+        box.className = 'notif-box' + ((n.unread || UNREAD_SNAPSHOT.has(n.notif_id)) ? ' notif-unread' : '');
         addText(box, 'strong', n.title);
         addText(box, 'span', ` — ${n.date ? new Date(n.date).toLocaleDateString('ar-DZ') : ''}`).style.opacity = '0.8';
         addText(box, 'div', n.body);
@@ -1912,25 +2108,63 @@
 
       const admCatDiv = document.getElementById('adminCatList');
       clearEl(admCatDiv);
-      STATE.categories.forEach(c => {
-        const pts = Number(c.percentage || 0);
-        const sharePct = getRelativeSharePct(c);
-        const item = document.createElement('div'); item.className = 'feed-row';
-        const info = document.createElement('div');
-        addText(info, 'strong', (c.parent_id ? '↳ ' : '') + c.name + (c.parent_id ? ' (فرع)' : ''));
-        if (c.description) addText(info, 'div', c.description).style.color = '#475569';
-        const capTxt = (c.cap !== null) ? Number(c.cap).toLocaleString() : 'بلا سقف';
-        addText(info, 'small', `${pts} ن (${sharePct}%) • سقف ${capTxt} • حد ${Number(c.approval_limit).toLocaleString()} • ${c.active ? 'نشط' : 'معطّل'}`);
-        const actions = document.createElement('div'); actions.style.cssText = 'display:flex; gap:6px;';
-        const bEdit = addText(actions, 'button', 'تعديل');
-        bEdit.style.cssText = 'width:auto; padding:6px 10px; margin:0;';
-        bEdit.onclick = () => fillCategoryForm(c);
-        if (c.cat_id !== 'SURPLUS') {
-          const bToggle = addText(actions, 'button', c.active ? 'تعطيل' : 'تفعيل', c.active ? 'warn' : 'secondary');
-          bToggle.style.cssText = 'width:auto; padding:6px 10px; margin:0;';
-          bToggle.onclick = () => toggleCategoryStatus(c.cat_id);
+      const catById = {}; STATE.categories.forEach(c => { catById[c.cat_id] = c; });
+      const kidsOf = {};
+      STATE.categories.forEach(c => { if (c.parent_id && catById[c.parent_id]) (kidsOf[c.parent_id] = kidsOf[c.parent_id] || []).push(c); });
+      const roots = STATE.categories.filter(c => !c.parent_id || !catById[c.parent_id]);
+      const fmt = v => Number(v || 0).toLocaleString();
+      const metaLine = (c, withShare) => {
+        const capTxt = (c.cap !== null && c.cap !== undefined) ? fmt(c.cap) : 'بلا سقف';
+        const bits = [];
+        if (withShare) bits.push(`${Number(c.percentage || 0)} ن (${getRelativeSharePct(c)}%)`);
+        bits.push(`سقف ${capTxt}`, `حد الموافقة ${fmt(c.approval_limit)}`);
+        return bits.join(' • ');
+      };
+      const stateLine = c => `متاح ${fmt(c.available)} دج` + (Number(c.reserved || 0) > 0 ? ` • محجوز ${fmt(c.reserved)} دج` : '');
+      const makeActions = (c, isRoot) => {
+        const act = document.createElement('div'); act.className = 'cat-actions';
+        const bEdit = addText(act, 'button', 'تعديل', 'secondary btn-sm'); bEdit.type = 'button';
+        bEdit.onclick = () => openCategoryForm('edit', c);
+        if (isRoot && c.cat_id !== 'SURPLUS') {
+          const bKid = addText(act, 'button', '＋ فرع', 'secondary btn-sm'); bKid.type = 'button';
+          bKid.onclick = () => openCategoryForm('child', null, c.cat_id);
         }
-        item.appendChild(info); item.appendChild(actions); admCatDiv.appendChild(item);
+        if (c.cat_id !== 'SURPLUS') {
+          const bTg = addText(act, 'button', c.active ? 'تعطيل' : 'تفعيل', (c.active ? 'ghost' : 'secondary') + ' btn-sm'); bTg.type = 'button';
+          bTg.onclick = () => toggleCategoryStatus(c.cat_id);
+        }
+        return act;
+      };
+      roots.forEach(root => {
+        const block = document.createElement('div'); block.className = 'cat-block' + (root.active ? '' : ' off');
+        const head = document.createElement('div'); head.className = 'cat-block-head';
+        const nm = document.createElement('div');
+        addText(nm, 'span', root.name, 'nm');
+        if (root.cat_id === 'SURPLUS') addText(nm, 'span', 'تجميع الفائض', 'badge');
+        else addText(nm, 'span', root.active ? 'نشط' : 'معطّل', root.active ? 'badge badge-ok' : 'badge badge-off');
+        head.appendChild(nm); block.appendChild(head);
+        if (root.description) addText(block, 'div', root.description, 'cat-meta');
+        addText(block, 'div', metaLine(root, true), 'cat-meta');
+        addText(block, 'div', stateLine(root), 'cat-meta');
+        block.appendChild(makeActions(root, true));
+        const kids = kidsOf[root.cat_id] || [];
+        if (kids.length) {
+          const wrap = document.createElement('div'); wrap.className = 'cat-children';
+          kids.forEach(k => {
+            const kb = document.createElement('div'); kb.className = 'cat-child' + (k.active ? '' : ' off');
+            const kh = document.createElement('div');
+            addText(kh, 'span', k.name, 'nm');
+            addText(kh, 'span', k.active ? 'نشط' : 'معطّل', k.active ? 'badge badge-ok' : 'badge badge-off');
+            kb.appendChild(kh);
+            if (k.description) addText(kb, 'div', k.description, 'cat-meta');
+            addText(kb, 'div', metaLine(k, false), 'cat-meta');
+            addText(kb, 'div', stateLine(k), 'cat-meta');
+            kb.appendChild(makeActions(k, false));
+            wrap.appendChild(kb);
+          });
+          block.appendChild(wrap);
+        }
+        admCatDiv.appendChild(block);
       });
 
       const admResDiv = document.getElementById('adminReservedList');
@@ -2059,6 +2293,36 @@
     updateCatPctPreview();
   }
 
+  function openCategoryForm(mode, c, parentId) {
+    resetCategoryForm();
+    const hint = document.getElementById('catParentHint');
+    const parentSel = document.getElementById('catParentInput');
+    parentSel.disabled = false;
+    let title = 'صنف جديد';
+    if (mode === 'edit' && c) {
+      fillCategoryForm(c);
+      title = 'تعديل: ' + c.name;
+      const hasKids = (STATE.categories || []).some(x => x.parent_id === c.cat_id);
+      if (hasKids) { parentSel.disabled = true; hint.textContent = 'لهذا الصنف فروع، فلا يمكن جعله فرعاً.'; }
+      else hint.textContent = 'اتركه «بلا أصل» لصنف رئيسي، أو اختر صنفاً ليكون هذا فرعاً تحته.';
+    } else if (mode === 'child') {
+      parentSel.value = parentId || '';
+      const par = (STATE.categories || []).find(x => x.cat_id === parentId);
+      title = 'فرع جديد' + (par ? ' في: ' + par.name : '');
+      hint.textContent = 'الفروع تأخذ رصيدها بالتحويل أو الإيداع المباشر، ولا تدخل في التوزيع التلقائي.';
+    } else hint.textContent = 'اتركه «بلا أصل» لصنف رئيسي، أو اختر صنفاً ليكون هذا فرعاً تحته.';
+    document.getElementById('catFormTitle').textContent = title;
+    const wrap = document.getElementById('catFormWrap');
+    wrap.classList.remove('hidden');
+    if (wrap.scrollIntoView) wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('catNameInput').focus();
+  }
+  function closeCategoryForm() {
+    document.getElementById('catFormWrap').classList.add('hidden');
+    document.getElementById('catParentInput').disabled = false;
+    resetCategoryForm();
+  }
+
   function resetCategoryForm() {
     hideMsg('catManageMsg');
     const defLimit = (STATE && STATE.defaultApprovalLimit) ? STATE.defaultApprovalLimit : 2900;
@@ -2103,8 +2367,8 @@
         requestId: makeReqId()
       });
       btn.disabled = false;
-      showMsg('catManageMsg', res.message, 'ok');
-      resetCategoryForm();
+      closeCategoryForm();
+      showToastModal('الصنف', res.message);
       refreshData();
     } catch (err) {
       btn.disabled = false;
