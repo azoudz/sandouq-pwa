@@ -125,6 +125,8 @@
                     background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); font-size: 14px; }
     #updateBanner button { width: auto; margin: 0; padding: 7px 14px; background: #14b8a6; color: #04302c; border-radius: 9px; font-weight: 700; }
     .badge { white-space: normal; }
+    .flash { animation: flashBg 2.2s ease; border-radius: 12px; }
+    @keyframes flashBg { 0%,60% { box-shadow: 0 0 0 3px #14b8a6; background: #ccfbf1; } 100% { box-shadow: 0 0 0 0 transparent; } }
   </style>
 </head>
 <body>
@@ -662,7 +664,7 @@
     document.getElementById('promptSheetTitle').textContent = title;
     const body = document.getElementById('promptSheetBody');
     clearEl(body);
-    addText(body, 'p', message).style.margin = '4px 0 10px';
+    { const pm = addText(body, 'p', message); pm.style.margin = '4px 0 10px'; pm.style.whiteSpace = 'pre-line'; }
     const bOk = addText(body, 'button', 'حسناً');
     bOk.onclick = () => closeSheet('sheetPrompt');
     openSheet('sheetPrompt');
@@ -895,16 +897,56 @@
     }
   }
 
+
+  // وجهة كل نوع إشعار: التبويب + العنصر المراد إبرازه
+  const NOTIF_TARGETS = {
+    APPROVAL_REQ: { tab: 'tabRequests', el: 'publicApprovalsList' },
+    APPROVAL_DONE: { tab: 'tabRequests', el: 'publicApprovalsList' },
+    APPROVAL_REJECTED: { tab: 'tabRequests', el: 'publicApprovalsList' },
+    HOLD: { tab: 'tabRequests', el: 'publicApprovalsList' },
+    NEED_OPEN: { tab: 'tabRequests', el: 'needsList', needRef: true },
+    NEED_FUNDED: { tab: 'tabRequests', el: 'needsList', needRef: true },
+    LOAN: { tab: 'tabLoans', el: 'loansList' },
+    USER_REQ: { tab: 'tabAdmin', el: null },
+    CONTRIBUTION: { tab: 'tabOps', el: null },
+    EXPENSE: { tab: 'tabOps', el: null }
+  };
+  let PENDING_GO = null;
+  function goToNotification(n) {
+    const t = NOTIF_TARGETS[n && n.type];
+    if (!t) return;
+    closeSheet('sheetNotifications');
+    switchTab(t.tab);
+    let el = null;
+    if (t.needRef && n.ref_id) el = document.getElementById('need_' + n.ref_id);
+    if (!el && t.el) el = document.getElementById(t.el);
+    if (el && el.scrollIntoView) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 2200);
+    } else window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function runPendingGo() {
+    if (!PENDING_GO || !STATE) return;
+    const g = PENDING_GO; PENDING_GO = null;
+    goToNotification({ type: g.type, ref_id: g.ref });
+  }
+  function setPendingGo(type, ref) { PENDING_GO = { type, ref }; runPendingGo(); }
+  (function readHashGo() {
+    const m = /go=([A-Z_]+)(?:\|([^&]*))?/.exec(location.hash || '');
+    if (m) { PENDING_GO = { type: m[1], ref: decodeURIComponent(m[2] || '') }; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  })();
+
   const SEEN_KEY = 'SANDOUQ_SEEN_NOTIFS_v1';
   let SKIP_SYSTEM_NOTIFY = false;
   function loadSeenNotifs() { try { const r = localStorage.getItem(SEEN_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
   function saveSeenNotifs() { try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(SEEN_BROWSER_NOTIFS).slice(-300))); } catch (e) {} }
-  function showSystemNotification(title, body, tag) {
+  function showSystemNotification(title, body, tag, ntype, ref) {
     // الأندرويد لا يسمح بـ new Notification() داخل التطبيقات المثبّتة؛ الصحيح عبر registration.showNotification
     const fallback = () => { try { new Notification(title, { body }); } catch (e) {} };
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.ready
-        .then(reg => reg.showNotification(title, { body, tag, dir: 'rtl', lang: 'ar', icon: './icon-192.png', badge: './icon-192.png' }))
+        .then(reg => reg.showNotification(title, { body, tag, dir: 'rtl', lang: 'ar', icon: './icon-192.png', badge: './icon-192.png', data: { type: ntype || '', ref: ref || '' } }))
         .catch(fallback);
     } else fallback();
   }
@@ -917,7 +959,7 @@
     (items || []).forEach(n => {
       if (SEEN_BROWSER_NOTIFS.has(n.notif_id)) return;
       SEEN_BROWSER_NOTIFS.add(n.notif_id);
-      if (canShow && n.unread) showSystemNotification(n.title || 'الصندوق', n.body || '', n.notif_id);
+      if (canShow && n.unread) showSystemNotification(n.title || 'الصندوق', n.body || '', n.notif_id, n.type, n.ref_id);
     });
     saveSeenNotifs();
   }
@@ -1077,6 +1119,7 @@
     requestBrowserPushIfNeeded();
     renderApp();
     hideSplash();
+    runPendingGo();
   }
 
   async function doLogin() {
@@ -1451,8 +1494,10 @@
     const pendingReqs = (STATE.approvals || []).filter(a => a.status === 'PENDING');
     const reservedReqs = (STATE.approvals || []).filter(a => a.status === 'RESERVED');
     const navBadge = document.getElementById('navPendingBadge');
-    navBadge.textContent = String(pendingReqs.length);
-    navBadge.classList.toggle('hidden', pendingReqs.length === 0);
+    const openNeedsCount = (STATE.needs || []).filter(n => n.status === 'OPEN' || n.status === 'FUNDED').length;
+    const navCount = pendingReqs.length + openNeedsCount;
+    navBadge.textContent = String(navCount);
+    navBadge.classList.toggle('hidden', navCount === 0);
 
     const myWaiting = pendingReqs.filter(a => !a.user_approved);
     const homeAppCard = document.getElementById('homeApprovalsCard');
@@ -1582,6 +1627,11 @@
         addText(box, 'strong', n.title);
         addText(box, 'span', ` — ${n.date ? new Date(n.date).toLocaleDateString('ar-DZ') : ''}`).style.opacity = '0.8';
         addText(box, 'div', n.body);
+        if (NOTIF_TARGETS[n.type]) {
+          box.style.cursor = 'pointer';
+          const go = addText(box, 'div', 'اضغط للفتح ←'); go.style.cssText = 'font-size:12px; margin-top:4px; color:#0f766e; font-weight:700;';
+          box.onclick = () => goToNotification(n);
+        }
         notifDiv.appendChild(box);
       });
     }
@@ -1671,6 +1721,7 @@
 
     renderLedgerFeed();
 
+    try {
     const pubAppDiv = document.getElementById('publicApprovalsList');
     clearEl(pubAppDiv);
     if (!pendingReqs.length && !reservedReqs.length) {
@@ -1688,14 +1739,28 @@
       });
     }
 
+    } catch (e) {
+      console.error('approvals section', e);
+      const ad = document.getElementById('publicApprovalsList');
+      if (ad) { const er = addText(ad, 'p', 'تعذّر عرض هذا القسم: ' + (e && e.message ? e.message : e)); er.style.cssText = 'color:#b91c1c; font-weight:700;'; }
+    }
+
+    try {
     const needsDiv = document.getElementById('needsList');
     clearEl(needsDiv);
-    const activeNeeds = (STATE.needs || []).filter(n => n.status === 'OPEN' || n.status === 'FUNDED' || n.status === 'PENDING' || n.status === 'RESERVED');
+    (STATE.needs || []).forEach(n => { n.status = String(n.status || 'OPEN').trim().toUpperCase(); });
+    const CLOSED_NEED = ['CONVERTED', 'CANCELLED', 'CANCELED', 'COMPLETED', 'DONE'];
+    const activeNeeds = (STATE.needs || []).filter(n => CLOSED_NEED.indexOf(n.status) === -1);
+    if (STATE.needs_error) {
+      const er = addText(needsDiv, 'p', 'تعذّر تحميل طلبات التوفير من الخادم: ' + STATE.needs_error);
+      er.style.cssText = 'color:#b91c1c; font-weight:700;';
+    }
     if (!activeNeeds.length) {
       addText(needsDiv, 'p', 'لا توجد طلبات توفير قائمة').style.color = '#64748b';
     } else {
       activeNeeds.forEach(n => {
         const box = document.createElement('div');
+        box.id = 'need_' + n.need_id;
         box.className = 'card';
         box.style.background = '#f8fafc';
         const stLabels = { FUNDED: 'متوفر', PENDING: 'بانتظار الموافقة', RESERVED: 'محجوز', OPEN: 'قيد التوفير' };
@@ -1733,6 +1798,12 @@
         }
         needsDiv.appendChild(box);
       });
+    }
+
+    } catch (e) {
+      console.error('needs section', e);
+      const nd = document.getElementById('needsList');
+      if (nd) { const er = addText(nd, 'p', 'تعذّر عرض هذا القسم: ' + (e && e.message ? e.message : e)); er.style.cssText = 'color:#b91c1c; font-weight:700;'; }
     }
 
     const loansDiv = document.getElementById('loansList');
@@ -2222,7 +2293,10 @@
         document.getElementById('expDesc').value = '';
         closeSheet('sheetAction');
         showToastModal('طلب التوفير', res.message);
-        refreshData();
+        await refreshData();
+        switchTab('tabRequests');
+        const nl = document.getElementById('needsList');
+        if (nl && nl.scrollIntoView) nl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
         const res = await callApi('addExpense', {
           sessionToken: SESSION_TOKEN,
@@ -2369,7 +2443,11 @@
         });
       }).catch(() => {});
     });
-    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'UPDATE_READY') showUpdateBanner(); });
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (!e.data) return;
+      if (e.data.type === 'UPDATE_READY') showUpdateBanner();
+      if (e.data.type === 'NOTIF_CLICK') setPendingGo(e.data.ntype, e.data.ref);
+    });
   })();
 </script>
 </body>

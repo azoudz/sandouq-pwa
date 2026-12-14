@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند كل تحديث لملفات التطبيق
-const CACHE_NAME = 'sandouq-pwa-v5';
+const CACHE_NAME = 'sandouq-pwa-v6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -63,13 +63,20 @@ self.addEventListener('fetch', event => {
   event.respondWith(staleWhileRevalidate(req, req, false));
 });
 
-// فتح التطبيق أو العودة إليه عند الضغط على إشعار
+// الضغط على إشعار النظام: افتح التطبيق وانتقل إلى مكان الطلب
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const d = event.notification.data || {};
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-      for (const c of list) { if ('focus' in c) return c.focus(); }
-      return self.clients.openWindow('./index.html');
+      for (const c of list) {
+        if ('focus' in c) {
+          c.postMessage({ type: 'NOTIF_CLICK', ntype: d.type || '', ref: d.ref || '' });
+          return c.focus();
+        }
+      }
+      const hash = d.type ? '#go=' + d.type + '|' + encodeURIComponent(d.ref || '') : '';
+      return self.clients.openWindow('./index.html' + hash);
     })
   );
 });
