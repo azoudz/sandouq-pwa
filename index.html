@@ -109,8 +109,38 @@
       .top-bar .top-icon-btn { padding: 7px 9px; }
       .grid-2 { gap: 6px; }
     }
+/* ===== أقسام الإدارة القابلة للطي والعدادات ===== */
+.admin-acc { padding: 0; overflow: hidden; }
+.admin-acc-head {
+  width: 100%; margin: 0; padding: 14px 15px; background: #fff; color: var(--text);
+  border: none; border-radius: 0; box-shadow: none; min-height: 50px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: calc(15.5px * var(--font-scale)); font-weight: 800; text-align: right;
+}
+.admin-acc-head:active { transform: none; background: #f8fafc; }
+.admin-acc-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.admin-acc-body { padding: 0 15px 15px; border-top: 1px solid #f1f5f9; }
+.admin-acc.collapsed .admin-acc-body { display: none; }
+.admin-chev { font-size: 12px; color: var(--muted); transition: transform .18s ease; }
+.admin-acc:not(.collapsed) .admin-chev { transform: rotate(180deg); }
+.count-pill {
+  background: var(--danger); color: #fff; border-radius: 999px;
+  padding: 1px 8px; font-size: calc(11.5px * var(--font-scale)); font-weight: 800;
+}
+.count-pill.warn-pill { background: var(--warn); }
 
-    /* ===== شاشة البدء ===== */
+/* ===== تحسين تنظيم نافذة الإعدادات ===== */
+.set-profile-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: linear-gradient(135deg, #f0fdfa, #f8fafc); border: 1px solid #99f6e4;
+  border-radius: 12px; padding: 12px;
+}
+.set-avatar {
+  width: 42px; height: 42px; border-radius: 12px; background: var(--primary); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex-shrink: 0;
+}
+    
+/* ===== شاشة البدء ===== */
     html { background: #ffffff; }
     #splash { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
               background: linear-gradient(160deg, #0f766e, #115e59); color: #fff; transition: opacity .25s ease; }
@@ -223,13 +253,16 @@
   <!-- التطبيق -->
   <div id="appView" class="hidden">
     <div class="card header-card">
-      <div class="top-bar">
-      <button type="button" class="top-icon-btn bell-btn" onclick="openNotificationsSheet()">
-        <span>🔔</span>
-        <span id="unreadNotifCount" class="bell-badge hidden">0</span>
-      </button>
-      <button type="button" class="top-icon-btn settings-btn" onclick="openSettingsSheet()"><span>⚙️</span><span>الإعدادات</span></button>
-      </div>
+<div class="top-bar">
+  <button type="button" class="top-icon-btn bell-btn" onclick="openNotificationsSheet()" title="التنبيهات">
+    <span>🔔</span>
+    <span id="unreadNotifCount" class="bell-badge hidden">0</span>
+  </button>
+  <button type="button" id="fontScaleBtn" class="top-icon-btn scale-btn" onclick="cycleUserFontScale()">🔍 تكبير الخط</button>
+  <button type="button" class="top-icon-btn settings-btn" style="margin-inline-start:auto;" onclick="openSettingsSheet()" title="الإعدادات">
+    <span>⚙️</span>
+  </button>
+</div>
       <div style="opacity:0.94;"><span id="userName"></span> • وزن تصويتك <strong id="userWeightBadge">0%</strong></div>
       <div class="balance-big"><span id="totalAvailable">0</span> دج</div>
       <div style="opacity:0.92;">المتاح الآن</div>
@@ -317,76 +350,123 @@
     </div>
 
     <!-- 5. الإدارة -->
-    <div id="tabAdmin" class="tab hidden">
-      <div class="card">
-        <h3 style="margin:0 0 6px;">أوزان التصويت ونسبة الاعتماد</h3>
-        <div id="weightsSummaryList"></div>
-        <div class="grid-2" style="margin-top:8px;">
-          <input type="number" id="newQuorumInput" placeholder="النسبة الجديدة %" min="1" max="99" inputmode="decimal">
-          <button type="button" id="reqQuorumBtn" onclick="submitQuorumChange()">طلب تعديل بالإجماع</button>
+<div id="tabAdmin" class="tab hidden">
+  <!-- 1. الأوزان ونسبة الاعتماد -->
+  <div class="card admin-acc collapsed" id="accAdminWeights">
+    <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminWeights')">
+      <span class="admin-acc-title">
+        <span>⚖️ أوزان التصويت ونسبة الاعتماد</span>
+        <span id="badgeAdminQuorum" class="count-pill warn-pill hidden">0</span>
+      </span>
+      <span class="admin-chev">▼</span>
+    </button>
+    <div class="admin-acc-body">
+      <div id="weightsSummaryList" style="margin-top:8px;"></div>
+      <div class="grid-2" style="margin-top:8px;">
+        <input type="number" id="newQuorumInput" placeholder="النسبة الجديدة %" min="1" max="99" inputmode="decimal">
+        <button type="button" id="reqQuorumBtn" onclick="submitQuorumChange()">طلب تعديل بالإجماع</button>
+      </div>
+      <div id="quorumMsg" class="msg hidden"></div>
+    </div>
+  </div>
+
+  <!-- 2. طلبات الحسابات (يُفتح تلقائياً إذا وُجدت طلبات) -->
+  <div class="card admin-acc collapsed" id="accAdminUsers">
+    <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminUsers')">
+      <span class="admin-acc-title">
+        <span>👤 طلبات الحسابات</span>
+        <span id="badgeAdminUsers" class="count-pill hidden">0</span>
+      </span>
+      <span class="admin-chev">▼</span>
+    </button>
+    <div class="admin-acc-body">
+      <div id="adminUserRequestsList" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- 3. المحجوز (يُفتح تلقائياً إذا وُجد محجوز ينتظر التأكيد) -->
+  <div class="card admin-acc collapsed" id="accAdminReserved">
+    <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminReserved')">
+      <span class="admin-acc-title">
+        <span>🔒 المحجوز بانتظار التأكيد</span>
+        <span id="badgeAdminReserved" class="count-pill warn-pill hidden">0</span>
+      </span>
+      <span class="admin-chev">▼</span>
+    </button>
+    <div class="admin-acc-body">
+      <div id="adminReservedList" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- 4. الأصناف والفروع (مع طي الفروع) -->
+  <div class="card admin-acc collapsed" id="accAdminCats">
+    <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminCats')">
+      <span class="admin-acc-title">
+        <span>🗂️ الأصناف والفروع</span>
+        <span id="badgeAdminCats" class="count-pill warn-pill hidden">0</span>
+      </span>
+      <span class="admin-chev">▼</span>
+    </button>
+    <div class="admin-acc-body">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin:10px 0;">
+        <button type="button" id="toggleAdminAllSubsBtn" class="ghost btn-sm" onclick="toggleAdminAllSubs()">عرض كل الفروع</button>
+        <button type="button" class="btn-sm" onclick="openCategoryForm('new')">＋ صنف جديد</button>
+      </div>
+      <div id="catFormWrap" class="cat-form hidden">
+        <div class="form-title" id="catFormTitle">صنف جديد</div>
+        <input type="hidden" id="editCatId">
+        <input type="text" id="catNameInput" placeholder="اسم الصنف">
+        <input type="text" id="catDescInput" placeholder="وصف مختصر لما يغطيه هذا الصنف">
+        <select id="catParentInput"></select>
+        <div class="help-hint" id="catParentHint">اتركه «بلا أصل» لصنف رئيسي، أو اختر صنفاً ليكون هذا فرعاً تحته.</div>
+        <div class="grid-2">
+          <input type="number" id="catPctInput" placeholder="النقاط" step="any" oninput="updateCatPctPreview()" inputmode="decimal">
+          <input type="text" id="catPctPreview" placeholder="0%" readonly style="background:#f8fafc; color:#475569;">
         </div>
-        <div id="quorumMsg" class="msg hidden"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin:0 0 6px;">طلبات الحسابات</h3>
-        <div id="adminUserRequestsList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h3>الأصناف والفروع</h3>
-          <button type="button" class="btn-sm" onclick="openCategoryForm('new')">＋ صنف جديد</button>
+        <div class="grid-2">
+          <input type="number" id="catCapInput" placeholder="السقف (اختياري)" step="any" inputmode="decimal">
+          <input type="number" id="catLimitInput" placeholder="حد الموافقة" step="any" inputmode="decimal">
         </div>
-        <div id="catFormWrap" class="cat-form hidden">
-          <div class="form-title" id="catFormTitle">صنف جديد</div>
-          <input type="hidden" id="editCatId">
-          <input type="text" id="catNameInput" placeholder="اسم الصنف">
-          <input type="text" id="catDescInput" placeholder="وصف مختصر لما يغطيه هذا الصنف">
-          <select id="catParentInput"></select>
-          <div class="help-hint" id="catParentHint">اتركه «بلا أصل» لصنف رئيسي، أو اختر صنفاً ليكون هذا فرعاً تحته.</div>
-          <div class="grid-2">
-            <input type="number" id="catPctInput" placeholder="النقاط" step="any" oninput="updateCatPctPreview()" inputmode="decimal">
-            <input type="text" id="catPctPreview" placeholder="0%" readonly style="background:#f8fafc; color:#475569;">
-          </div>
-          <div class="grid-2">
-            <input type="number" id="catCapInput" placeholder="السقف (اختياري)" step="any" inputmode="decimal">
-            <input type="number" id="catLimitInput" placeholder="حد الموافقة" step="any" inputmode="decimal">
-          </div>
-          <select id="catActiveInput" onchange="updateCatPctPreview()">
-            <option value="TRUE">نشط</option>
-            <option value="FALSE">معطّل</option>
-          </select>
-          <div class="grid-2" style="margin-top:6px;">
-            <button id="saveCatBtn" onclick="saveCategoryForm()">حفظ</button>
-            <button type="button" class="ghost" onclick="closeCategoryForm()">إلغاء</button>
-          </div>
-          <div id="catManageMsg" class="msg hidden"></div>
+        <select id="catActiveInput" onchange="updateCatPctPreview()">
+          <option value="TRUE">نشط</option>
+          <option value="FALSE">معطّل</option>
+        </select>
+        <div class="grid-2" style="margin-top:6px;">
+          <button id="saveCatBtn" onclick="saveCategoryForm()">حفظ</button>
+          <button type="button" class="ghost" onclick="closeCategoryForm()">إلغاء</button>
         </div>
-        <div id="adminCatList"></div>
+        <div id="catManageMsg" class="msg hidden"></div>
       </div>
+      <div id="adminCatList"></div>
+    </div>
+  </div>
 
-      <div class="card">
-        <h3 style="margin:0 0 6px;">المحجوز</h3>
-        <div id="adminReservedList"></div>
-      </div>
+  <!-- 5. تحويل بين الأصناف -->
+  <div class="card admin-acc collapsed" id="adminTransferCard">
+    <button type="button" class="admin-acc-head" onclick="toggleAdminSection('adminTransferCard')">
+      <span class="admin-acc-title"><span>🔄 تحويل بين الأصناف</span></span>
+      <span class="admin-chev">▼</span>
+    </button>
+    <div class="admin-acc-body">
+      <select id="transFrom"></select>
+      <select id="transTo"></select>
+      <input type="number" id="transAmount" placeholder="المبلغ" step="any" inputmode="decimal">
+      <input type="text" id="transReason" placeholder="السبب">
+      <button id="transBtn" onclick="doTransfer()">تحويل</button>
+    </div>
+  </div>
 
-      <div class="card" id="adminTransferCard">
-        <h3 style="margin:0 0 6px;">تحويل</h3>
-        <select id="transFrom"></select>
-        <select id="transTo"></select>
-        <input type="number" id="transAmount" placeholder="المبلغ" step="any" inputmode="decimal">
-        <input type="text" id="transReason" placeholder="السبب">
-        <button id="transBtn" onclick="doTransfer()">تحويل</button>
-      </div>
-
-      <div class="card">
-        <h3 style="margin:0 0 6px;">التوزيع</h3>
-        <button class="secondary" onclick="runAdminTool('DISTRIBUTE_SURPLUS')">توزيع الفائض</button>
-        <div class="help-hint">يوزّع الرصيد المتاح في «الفائض» (الذي يتجمع عند امتلاء أسقف الأصناف) على الأصناف النشطة التي لديها مساحة متاحة.</div>
-        <button class="warn" onclick="runAdminTool('REDISTRIBUTE_ALL')">إعادة توزيع المتاح</button>
-        <div class="help-hint">يجمع كل الأرصدة المتاحة غير المحجوزة من الأصناف النشطة ويعيد توزيعها من جديد حسب النقاط والأسقف الحالية.</div>
-      </div>
+  <!-- 6. التوزيع -->
+  <div class="card admin-acc collapsed" id="accAdminDist">
+    <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminDist')">
+      <span class="admin-acc-title"><span>📊 التوزيع والفائض</span></span>
+      <span class="admin-chev">▼</span>
+    </button>
+    <div class="admin-acc-body">
+      <button class="secondary" onclick="runAdminTool('DISTRIBUTE_SURPLUS')">توزيع الفائض</button>
+      <div class="help-hint">يوزّع الرصيد المتاح في «الفائض» على الأصناف النشطة التي لديها مساحة متاحة.</div>
+      <button class="warn" onclick="runAdminTool('REDISTRIBUTE_ALL')">إعادة توزيع المتاح</button>
+      <div class="help-hint">يجمع الأرصدة المتاحة غير المحجوزة ويعيد توزيعها حسب النقاط والأسقف الحالية.</div>
     </div>
   </div>
 </div>
@@ -688,6 +768,43 @@
     if (STATE) renderApp();
   }
 
+let ADMIN_ALL_SUBS_EXPANDED = false;
+const ADMIN_EXPANDED_PARENTS = new Set();
+const ADMIN_USER_TOGGLED_SECTIONS = new Set();
+
+function toggleAdminSection(secId) {
+  const el = document.getElementById(secId);
+  if (!el) return;
+  ADMIN_USER_TOGGLED_SECTIONS.add(secId);
+  el.classList.toggle('collapsed');
+}
+
+function syncAdminBadgeAndAutoOpen(secId, badgeId, count) {
+  const badge = document.getElementById(badgeId);
+  const sec = document.getElementById(secId);
+  if (badge) {
+    badge.textContent = String(count);
+    badge.classList.toggle('hidden', count <= 0);
+  }
+  // إذا وُجدت عناصر تتطلب إجراء ولم يقم المسؤول بطيّ القسم يدوياً، يُفتح تلقائياً
+  if (sec && count > 0 && !ADMIN_USER_TOGGLED_SECTIONS.has(secId)) {
+    sec.classList.remove('collapsed');
+  }
+}
+
+function toggleAdminParentSubs(parentId) {
+  const id = String(parentId);
+  if (ADMIN_EXPANDED_PARENTS.has(id)) ADMIN_EXPANDED_PARENTS.delete(id);
+  else ADMIN_EXPANDED_PARENTS.add(id);
+  ADMIN_ALL_SUBS_EXPANDED = false;
+  if (STATE) renderApp();
+}
+
+function toggleAdminAllSubs() {
+  ADMIN_ALL_SUBS_EXPANDED = !ADMIN_ALL_SUBS_EXPANDED;
+  ADMIN_EXPANDED_PARENTS.clear();
+  if (STATE) renderApp();
+}
   function toggleAllSubcategories() {
     ALL_SUBS_EXPANDED = !ALL_SUBS_EXPANDED;
     EXPANDED_PARENT_IDS.clear();
@@ -755,11 +872,17 @@
   function renderSettings() {
     if (!STATE) return;
     const acc = document.getElementById('setAccount'); clearEl(acc);
-    addText(acc, 'strong', STATE.user.name);
-    addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', 'badge');
-    const w = document.getElementById('userWeightBadge'); 
-    addText(acc, 'div', 'وزن تصويتك: ' + (w ? w.textContent : '')).style.cssText = 'color:#64748b; font-size:13px; margin-top:3px;';
-
+acc.className = 'set-profile-box';
+const leftInfo = document.createElement('div');
+leftInfo.style.cssText = 'display:flex; align-items:center; gap:10px;';
+const av = addText(leftInfo, 'div', String(STATE.user.name || 'ص').trim().charAt(0), 'set-avatar');
+const txtWrap = document.createElement('div');
+addText(txtWrap, 'strong', STATE.user.name);
+const w = document.getElementById('userWeightBadge');
+addText(txtWrap, 'div', 'وزن التصويت: ' + (w ? w.textContent : '0%')).style.cssText = 'color:#64748b; font-size:12.5px; margin-top:2px;';
+leftInfo.appendChild(txtWrap);
+acc.appendChild(leftInfo);
+addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'badge badge-ok' : 'badge');
     const fontBox = document.getElementById('setFont'); clearEl(fontBox);
     FONT_LABELS.forEach((lb, i) => {
       const b = addText(fontBox, 'button', lb); b.type = 'button';
@@ -1465,17 +1588,19 @@
   }
 
   function prepareTransferForNeed(toCatId, amount, note) {
-    if (!STATE || String(STATE.user.role).trim() !== 'admin') {
-      showToastModal('تحويل للتمويل', 'التحويل المباشر بين الأصناف من صلاحية المسؤول؛ يمكنك الإيداع مباشرة أو طلب التحويل من الإدارة.');
-      return;
-    }
-    switchTab('tabAdmin');
-    const toSel = document.getElementById('transTo');
-    if (toCatId && Array.from(toSel.options).some(o => o.value === toCatId)) toSel.value = toCatId;
-    document.getElementById('transAmount').value = amount > 0 ? amount : '';
-    document.getElementById('transReason').value = `تمويل طلب: ${note}`;
-    document.getElementById('adminTransferCard').scrollIntoView({ behavior: 'smooth' });
+  if (!STATE || String(STATE.user.role).trim() !== 'admin') {
+    showToastModal('تحويل للتمويل', 'التحويل المباشر بين الأصناف من صلاحية المسؤول؛ يمكنك الإيداع مباشرة أو طلب التحويل من الإدارة.');
+    return;
   }
+  switchTab('tabAdmin');
+  const card = document.getElementById('adminTransferCard');
+  if (card) card.classList.remove('collapsed');
+  const toSel = document.getElementById('transTo');
+  if (toCatId && Array.from(toSel.options).some(o => o.value === toCatId)) toSel.value = toCatId;
+  document.getElementById('transAmount').value = amount > 0 ? amount : '';
+  document.getElementById('transReason').value = `تمويل طلب: ${note}`;
+  card.scrollIntoView({ behavior: 'smooth' });
+}
 
   function renderLedgerFeed() {
     const feed = document.getElementById('ledgerFeedList');
@@ -2106,66 +2231,62 @@
         });
       }
 
-      const admCatDiv = document.getElementById('adminCatList');
-      clearEl(admCatDiv);
-      const catById = {}; STATE.categories.forEach(c => { catById[c.cat_id] = c; });
-      const kidsOf = {};
-      STATE.categories.forEach(c => { if (c.parent_id && catById[c.parent_id]) (kidsOf[c.parent_id] = kidsOf[c.parent_id] || []).push(c); });
-      const roots = STATE.categories.filter(c => !c.parent_id || !catById[c.parent_id]);
-      const fmt = v => Number(v || 0).toLocaleString();
-      const metaLine = (c, withShare) => {
-        const capTxt = (c.cap !== null && c.cap !== undefined) ? fmt(c.cap) : 'بلا سقف';
-        const bits = [];
-        if (withShare) bits.push(`${Number(c.percentage || 0)} ن (${getRelativeSharePct(c)}%)`);
-        bits.push(`سقف ${capTxt}`, `حد الموافقة ${fmt(c.approval_limit)}`);
-        return bits.join(' • ');
-      };
-      const stateLine = c => `متاح ${fmt(c.available)} دج` + (Number(c.reserved || 0) > 0 ? ` • محجوز ${fmt(c.reserved)} دج` : '');
-      const makeActions = (c, isRoot) => {
-        const act = document.createElement('div'); act.className = 'cat-actions';
-        const bEdit = addText(act, 'button', 'تعديل', 'secondary btn-sm'); bEdit.type = 'button';
-        bEdit.onclick = () => openCategoryForm('edit', c);
-        if (isRoot && c.cat_id !== 'SURPLUS') {
-          const bKid = addText(act, 'button', '＋ فرع', 'secondary btn-sm'); bKid.type = 'button';
-          bKid.onclick = () => openCategoryForm('child', null, c.cat_id);
-        }
-        if (c.cat_id !== 'SURPLUS') {
-          const bTg = addText(act, 'button', c.active ? 'تعطيل' : 'تفعيل', (c.active ? 'ghost' : 'secondary') + ' btn-sm'); bTg.type = 'button';
-          bTg.onclick = () => toggleCategoryStatus(c.cat_id);
-        }
-        return act;
-      };
-      roots.forEach(root => {
-        const block = document.createElement('div'); block.className = 'cat-block' + (root.active ? '' : ' off');
-        const head = document.createElement('div'); head.className = 'cat-block-head';
-        const nm = document.createElement('div');
-        addText(nm, 'span', root.name, 'nm');
-        if (root.cat_id === 'SURPLUS') addText(nm, 'span', 'تجميع الفائض', 'badge');
-        else addText(nm, 'span', root.active ? 'نشط' : 'معطّل', root.active ? 'badge badge-ok' : 'badge badge-off');
-        head.appendChild(nm); block.appendChild(head);
-        if (root.description) addText(block, 'div', root.description, 'cat-meta');
-        addText(block, 'div', metaLine(root, true), 'cat-meta');
-        addText(block, 'div', stateLine(root), 'cat-meta');
-        block.appendChild(makeActions(root, true));
-        const kids = kidsOf[root.cat_id] || [];
-        if (kids.length) {
-          const wrap = document.createElement('div'); wrap.className = 'cat-children';
-          kids.forEach(k => {
-            const kb = document.createElement('div'); kb.className = 'cat-child' + (k.active ? '' : ' off');
-            const kh = document.createElement('div');
-            addText(kh, 'span', k.name, 'nm');
-            addText(kh, 'span', k.active ? 'نشط' : 'معطّل', k.active ? 'badge badge-ok' : 'badge badge-off');
-            kb.appendChild(kh);
-            if (k.description) addText(kb, 'div', k.description, 'cat-meta');
-            addText(kb, 'div', metaLine(k, false), 'cat-meta');
-            addText(kb, 'div', stateLine(k), 'cat-meta');
-            kb.appendChild(makeActions(k, false));
-            wrap.appendChild(kb);
-          });
-          block.appendChild(wrap);
-        }
-        admCatDiv.appendChild(block);
+      // تحديث عدادات أقسام الإدارة وفتح الأقسام التي تتطلب إجراء
+const quorumPendingCount = pendingReqs.filter(a => a.req_type === 'QUORUM_CHANGE').length;
+const catSugPendingCount = pendingReqs.filter(a => a.req_type === 'CATEGORY_SUGGESTION').length;
+syncAdminBadgeAndAutoOpen('accAdminQuorum', 'badgeAdminQuorum', quorumPendingCount);
+syncAdminBadgeAndAutoOpen('accAdminUsers', 'badgeAdminUsers', pendingUsers.length);
+syncAdminBadgeAndAutoOpen('accAdminReserved', 'badgeAdminReserved', reservedReqs.length);
+syncAdminBadgeAndAutoOpen('accAdminCats', 'badgeAdminCats', catSugPendingCount);
+
+// زر طي/فتح كل الفروع في الإدارة
+const hasAnyAdminSubs = Object.keys(kidsOf).length > 0;
+const admSubsBtn = document.getElementById('toggleAdminAllSubsBtn');
+if (admSubsBtn) {
+  admSubsBtn.classList.toggle('hidden', !hasAnyAdminSubs);
+  admSubsBtn.textContent = ADMIN_ALL_SUBS_EXPANDED ? 'إخفاء كل الفروع' : 'عرض كل الفروع';
+}
+
+roots.forEach(root => {
+  const block = document.createElement('div'); block.className = 'cat-block' + (root.active ? '' : ' off');
+  const head = document.createElement('div'); head.className = 'cat-block-head';
+  const nm = document.createElement('div');
+  addText(nm, 'span', root.name, 'nm');
+  if (root.cat_id === 'SURPLUS') addText(nm, 'span', 'تجميع الفائض', 'badge');
+  else addText(nm, 'span', root.active ? 'نشط' : 'معطّل', root.active ? 'badge badge-ok' : 'badge badge-off');
+  head.appendChild(nm); block.appendChild(head);
+  if (root.description) addText(block, 'div', root.description, 'cat-meta');
+  addText(block, 'div', metaLine(root, true), 'cat-meta');
+  addText(block, 'div', stateLine(root), 'cat-meta');
+  block.appendChild(makeActions(root, true));
+
+  const kids = kidsOf[root.cat_id] || [];
+  if (kids.length) {
+    const isOpen = ADMIN_ALL_SUBS_EXPANDED || ADMIN_EXPANDED_PARENTS.has(String(root.cat_id));
+    const foldBtn = addText(block, 'button', isOpen ? `▲ إخفاء الفروع (${kids.length})` : `▾ عرض الفروع (${kids.length})`, 'fold-btn');
+    foldBtn.type = 'button';
+    foldBtn.style.marginTop = '8px';
+    foldBtn.onclick = () => toggleAdminParentSubs(root.cat_id);
+
+    if (isOpen) {
+      const wrap = document.createElement('div'); wrap.className = 'cat-children';
+      kids.forEach(k => {
+        const kb = document.createElement('div'); kb.className = 'cat-child' + (k.active ? '' : ' off');
+        const kh = document.createElement('div');
+        addText(kh, 'span', k.name, 'nm');
+        addText(kh, 'span', k.active ? 'نشط' : 'معطّل', k.active ? 'badge badge-ok' : 'badge badge-off');
+        kb.appendChild(kh);
+        if (k.description) addText(kb, 'div', k.description, 'cat-meta');
+        addText(kb, 'div', metaLine(k, false), 'cat-meta');
+        addText(kb, 'div', stateLine(k), 'cat-meta');
+        kb.appendChild(makeActions(k, false));
+        wrap.appendChild(kb);
       });
+      block.appendChild(wrap);
+    }
+  }
+  admCatDiv.appendChild(block);
+});
 
       const admResDiv = document.getElementById('adminReservedList');
       clearEl(admResDiv);
