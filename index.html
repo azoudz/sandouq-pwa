@@ -7,10 +7,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="الصندوق">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f766e'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white'>ص</text></svg>">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f766e'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white'>ص</text></svg>">
+  <link rel="icon" type="image/png" href="./favicon-64.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="format-detection" content="telephone=no">
   <title>الصندوق</title>
   <style>
@@ -203,11 +206,110 @@
     .cat-children { margin-top: 10px; margin-right: 10px; padding-right: 10px; border-right: 3px solid #99f6e4; display: flex; flex-direction: column; gap: 8px; }
     .cat-child { background: #f8fafc; border: 1px solid #eef2f7; border-radius: 10px; padding: 8px 10px; }
     .cat-child.off { opacity: .75; }
+
+    /* ================= المظهر الجديد v2 ================= */
+    :root { --primary: #0e8074; --primary-dark: #0a5a52; --primary-soft: #e2f5f2; --bg: #f3f6f9; --text: #0f172a; --muted: #64748b;
+            --radius: 18px; --shadow-sm: 0 1px 2px rgba(15,23,42,.05), 0 6px 16px -8px rgba(15,23,42,.12); --shadow-md: 0 14px 30px -14px rgba(10,90,82,.55); }
+    * { font-family: 'Tajawal', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    body { background: var(--bg); padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); font-variant-numeric: tabular-nums; }
+    .ic { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; vertical-align: -0.2em; }
+    button .ic, .sheet-title .ic { margin-inline-end: 2px; }
+    .card { border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-sm); border: 1px solid rgba(15,23,42,.045); }
+    h3 { font-weight: 800; letter-spacing: -.1px; }
+    /* الرأس */
+    .header-card { border-radius: 24px; padding: 14px 16px 16px; overflow: hidden;
+      background: radial-gradient(130% 120% at 90% -10%, rgba(255,255,255,.20), transparent 55%), linear-gradient(150deg, #12907f 0%, #0b6a60 55%, #084c45 100%);
+      box-shadow: var(--shadow-md); border: none; }
+    .header-card::after { content: ""; position: absolute; width: 230px; height: 230px; border-radius: 50%; left: -80px; bottom: -120px; background: rgba(255,255,255,.07); pointer-events: none; }
+    .header-card > * { position: relative; z-index: 1; }
+    .top-bar { gap: 8px; }
+    .top-bar .top-icon-btn { min-height: 42px; border-radius: 14px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.14); box-shadow: none; font-weight: 700; gap: 6px; }
+    .top-bar .bell-btn, .top-bar .settings-btn { width: 44px; padding: 0; position: relative; }
+    .top-bar .top-icon-btn .ic { width: 20px; height: 20px; margin: 0; }
+    .top-bar .scale-btn .ic { width: 18px; height: 18px; }
+    .bell-badge { position: absolute; top: -5px; inset-inline-start: -4px; min-width: 19px; text-align: center; border: 2px solid #0b6a60; padding: 0 4px; }
+    .balance-big { font-size: calc(2.55rem * var(--font-scale)); font-weight: 800; letter-spacing: -.5px; text-shadow: 0 2px 10px rgba(0,0,0,.18); }
+    .sub-stats { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 10px 12px; }
+    /* الإجراءات السريعة */
+    .quick-btn { border: 1px solid rgba(15,23,42,.06); border-radius: 18px; padding: 14px 6px 12px; box-shadow: var(--shadow-sm); font-weight: 700; gap: 8px; min-height: 0; }
+    .quick-btn .ico, .quick-btn span.ico { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 23px; background: var(--primary-soft); color: var(--primary); }
+    .quick-grid .quick-btn:nth-child(2) .ico { background: #fff1e6; color: #c2410c; }
+    .quick-grid .quick-btn:nth-child(3) .ico { background: #e8effd; color: #1d4ed8; }
+    .quick-btn .ic { width: 1em; height: 1em; stroke-width: 2; }
+    /* الشريط السفلي */
+    .nav { background: rgba(255,255,255,.97); backdrop-filter: blur(10px); border-top: none; border-radius: 22px 22px 0 0; box-shadow: 0 -8px 26px -12px rgba(15,23,42,.28); padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); }
+    .nav button { border-top: none; border-radius: 16px; min-height: 58px; font-weight: 700; gap: 3px; background: none; box-shadow: none; }
+    .nav button .nav-ico { display: grid; place-items: center; width: 56px; height: 32px; border-radius: 16px; transition: background .15s; }
+    .nav button .nav-ico .ic { width: 1em; height: 1em; stroke-width: 1.8; vertical-align: 0; }
+    .nav button.active { color: var(--primary); border-top: none; }
+    .nav button.active .nav-ico { background: var(--primary-soft); }
+    .nav button.active .nav-ico .ic { stroke-width: 2.2; }
+    .nav-pill { top: 3px; inset-inline-end: 14%; border: 2px solid #fff; padding: 0 5px; }
+    /* الحقول والأزرار */
+    input, select, textarea { background: #f8fafc; border: 1.5px solid #dde5ee; border-radius: 13px; transition: border-color .15s, box-shadow .15s, background .15s; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(14,128,116,.14); }
+    button { background: linear-gradient(180deg, #11897c, #0d7a6e); box-shadow: 0 8px 16px -10px rgba(14,128,116,.85); }
+    .badge { border-radius: 999px; padding: 2px 10px; font-weight: 700; }
+    .progress-track { height: 7px; background: #e8eef4; }
+    .progress-fill { background: linear-gradient(90deg, #14a392, #0e8074); }
+    .feed-row { border-bottom: 1px solid #eef2f6; }
+    /* النوافذ */
+    .sheet-backdrop { background: rgba(15,23,42,.52); backdrop-filter: blur(2px); }
+    .sheet-panel { border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
+    .sheet-panel::before { content: ""; display: block; width: 42px; height: 4px; border-radius: 4px; background: #d3dce6; margin: 2px auto 12px; }
+    .sheet-head { border-bottom: none; padding-bottom: 4px; }
+    .sheet-title { display: inline-flex; align-items: center; gap: 8px; font-size: 1.08em; font-weight: 800; }
+    .close-x { border-radius: 12px; background: #eef2f6; box-shadow: none; color: var(--text); }
+    .set-row.head .c { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .92em; }
+    /* أقسام الإدارة */
+    .admin-acc { border-radius: var(--radius); }
+    .admin-acc-head { box-shadow: none; background: #fff; }
+    .admin-acc-title .ttl { display: inline-flex; align-items: center; gap: 9px; }
+    .admin-acc-title .ttl .ic { width: 20px; height: 20px; color: var(--primary); }
+    .admin-chev { display: inline-flex; }
+    .admin-chev .ic { width: 18px; height: 18px; }
+    /* شاشة البدء */
+    #splash { background: radial-gradient(120% 90% at 80% 0%, rgba(255,255,255,.16), transparent 55%), linear-gradient(160deg, #12907f, #084c45); gap: 16px; padding: 24px; text-align: center; }
+    #splash .logo { width: 96px; height: 96px; border-radius: 28px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 18px 40px -16px rgba(0,0,0,.5); }
+    #splash .splash-name { font-size: 24px; font-weight: 800; letter-spacing: .2px; }
+    #splash .spin { width: 30px; height: 30px; border-width: 3px; margin-top: 4px; }
+    #splash .splash-msg { max-width: 320px; font-size: 14px; line-height: 1.7; opacity: .92; }
+    #splash .splash-actions { display: flex; flex-direction: column; gap: 8px; width: min(300px, 86vw); margin-top: 6px; }
+    #splash .splash-actions button { margin: 0; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); box-shadow: none; color: #fff; }
+    #splash .splash-actions button:first-child { background: #fff; color: #0a5a52; border-color: #fff; }
+    #renderErrorBar { position: fixed; top: 0; left: 0; right: 0; z-index: 180; background: #b91c1c; color: #fff; padding: 8px 12px; display: flex; gap: 10px; align-items: center; justify-content: space-between; font-size: 13px; }
+    #renderErrorBar button { width: auto; margin: 0; min-height: 32px; padding: 4px 12px; background: #fff; color: #b91c1c; box-shadow: none; }
   </style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7.5h6M9 11.5h6"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.7 3.2 7.9 7.5 9 4.3-1.1 7.5-4.3 7.5-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-in" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10.5 5 5 5-5"/><path d="M5 21h14"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 13.5 5-5 5 5"/><path d="M5 3h14"/></symbol>
+<symbol id="i-type" viewBox="0 0 24 24"><path d="M3.5 19 8.5 6l5 13M5.3 14.5h6.4"/><path d="m15 19 3-8 3 8M16 17h4"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M6 21h12M5 7h14"/><path d="m5 7-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="i-pie" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.6A9 9 0 0 1 20.4 9H15z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 21v-5h-5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5h.01"/></symbol>
+</defs></svg>
 <div id="updateBanner" class="hidden"><span>يتوفر إصدار أحدث من التطبيق</span><button type="button" onclick="location.reload()">تحديث الآن</button></div>
-<div id="splash"><div class="logo">ص</div><div style="font-weight:700;font-size:20px;">الصندوق</div><div class="spin"></div></div>
+<div id="splash"><div class="logo"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="10" r="6.5" fill="#f5b942"/><rect x="11" y="18" width="42" height="34" rx="7" fill="#fff"/><rect x="14.5" y="21.5" width="35" height="27" rx="4.5" fill="#dff1ee"/><circle cx="36" cy="35" r="8.5" fill="#0e7a6e"/><circle cx="36" cy="35" r="2.3" fill="#fff"/><rect x="18.5" y="29" width="3" height="12" rx="1.5" fill="#0e7a6e"/><rect x="15" y="51" width="7" height="5" rx="1.5" fill="#fff"/><rect x="42" y="51" width="7" height="5" rx="1.5" fill="#fff"/></svg></div><div class="splash-name">الصندوق</div><div class="spin"></div></div>
 <div id="syncBar" class="hidden"></div>
 <div class="container">
   <!-- شاشة الدخول -->
@@ -255,12 +357,12 @@
     <div class="card header-card">
 <div class="top-bar">
   <button type="button" class="top-icon-btn bell-btn" onclick="openNotificationsSheet()" title="التنبيهات">
-    <span>🔔</span>
+    <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>
     <span id="unreadNotifCount" class="bell-badge hidden">0</span>
   </button>
-  <button type="button" id="fontScaleBtn" class="top-icon-btn scale-btn" onclick="cycleUserFontScale()">🔍 تكبير الخط</button>
+  <button type="button" id="fontScaleBtn" class="top-icon-btn scale-btn" onclick="cycleUserFontScale()"><svg class="ic" aria-hidden="true"><use href="#i-type"/></svg><span>تكبير الخط</span></button>
   <button type="button" class="top-icon-btn settings-btn" style="margin-inline-start:auto;" onclick="openSettingsSheet()" title="الإعدادات">
-    <span>⚙️</span>
+    <svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>
   </button>
 </div>
       <div style="opacity:0.94;"><span id="userName"></span> • وزن تصويتك <strong id="userWeightBadge">0%</strong></div>
@@ -275,9 +377,9 @@
 
     <!-- أزرار الإجراءات السريعة -->
     <div class="quick-grid">
-      <button type="button" class="quick-btn" onclick="openActionSheet('deposit')"><span class="ico">➕</span><span>إيداع</span></button>
-      <button type="button" class="quick-btn" onclick="openActionSheet('expense')"><span class="ico">💸</span><span>صرف / طلب توفير</span></button>
-      <button type="button" class="quick-btn" onclick="openActionSheet('loan')"><span class="ico">🤝</span><span>سلفة</span></button>
+      <button type="button" class="quick-btn" onclick="openActionSheet('deposit')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-in"/></svg></span><span>إيداع</span></button>
+      <button type="button" class="quick-btn" onclick="openActionSheet('expense')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span><span>صرف / طلب توفير</span></button>
+      <button type="button" class="quick-btn" onclick="openActionSheet('loan')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg></span><span>سلفة</span></button>
     </div>
 
     <!-- 1. الرئيسية -->
@@ -296,7 +398,7 @@
           </div>
         </div>
         <div id="categoriesList" style="margin-top:6px;"></div>
-        <button type="button" class="ghost" style="margin-top:10px;" onclick="openActionSheet('suggest_cat')">💡 اقتراح صنف جديد للتصويت</button>
+        <button type="button" class="ghost" style="margin-top:10px;" onclick="openActionSheet('suggest_cat')"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg> اقتراح صنف جديد للتصويت</button>
       </div>
     </div>
 
@@ -355,10 +457,10 @@
   <div class="card admin-acc collapsed" id="accAdminWeights">
     <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminWeights')">
       <span class="admin-acc-title">
-        <span>⚖️ أوزان التصويت ونسبة الاعتماد</span>
+        <span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg>أوزان التصويت ونسبة الاعتماد</span>
         <span id="badgeAdminQuorum" class="count-pill warn-pill hidden">0</span>
       </span>
-      <span class="admin-chev">▼</span>
+      <span class="admin-chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
     </button>
     <div class="admin-acc-body">
       <div id="weightsSummaryList" style="margin-top:8px;"></div>
@@ -374,10 +476,10 @@
   <div class="card admin-acc collapsed" id="accAdminUsers">
     <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminUsers')">
       <span class="admin-acc-title">
-        <span>👤 طلبات الحسابات</span>
+        <span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>طلبات الحسابات</span>
         <span id="badgeAdminUsers" class="count-pill hidden">0</span>
       </span>
-      <span class="admin-chev">▼</span>
+      <span class="admin-chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
     </button>
     <div class="admin-acc-body">
       <div id="adminUserRequestsList" style="margin-top:8px;"></div>
@@ -388,10 +490,10 @@
   <div class="card admin-acc collapsed" id="accAdminReserved">
     <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminReserved')">
       <span class="admin-acc-title">
-        <span>🔒 المحجوز بانتظار التأكيد</span>
+        <span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>المحجوز بانتظار التأكيد</span>
         <span id="badgeAdminReserved" class="count-pill warn-pill hidden">0</span>
       </span>
-      <span class="admin-chev">▼</span>
+      <span class="admin-chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
     </button>
     <div class="admin-acc-body">
       <div id="adminReservedList" style="margin-top:8px;"></div>
@@ -402,10 +504,10 @@
   <div class="card admin-acc collapsed" id="accAdminCats">
     <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminCats')">
       <span class="admin-acc-title">
-        <span>🗂️ الأصناف والفروع</span>
+        <span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>الأصناف والفروع</span>
         <span id="badgeAdminCats" class="count-pill warn-pill hidden">0</span>
       </span>
-      <span class="admin-chev">▼</span>
+      <span class="admin-chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
     </button>
     <div class="admin-acc-body">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin:10px 0;">
@@ -444,8 +546,8 @@
   <!-- 5. تحويل بين الأصناف -->
   <div class="card admin-acc collapsed" id="adminTransferCard">
     <button type="button" class="admin-acc-head" onclick="toggleAdminSection('adminTransferCard')">
-      <span class="admin-acc-title"><span>🔄 تحويل بين الأصناف</span></span>
-      <span class="admin-chev">▼</span>
+      <span class="admin-acc-title"><span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>تحويل بين الأصناف</span></span>
+      <span class="admin-chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
     </button>
     <div class="admin-acc-body">
       <select id="transFrom"></select>
@@ -459,8 +561,8 @@
   <!-- 6. التوزيع -->
   <div class="card admin-acc collapsed" id="accAdminDist">
     <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminDist')">
-      <span class="admin-acc-title"><span>📊 التوزيع والفائض</span></span>
-      <span class="admin-chev">▼</span>
+      <span class="admin-acc-title"><span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-pie"/></svg>التوزيع والفائض</span></span>
+      <span class="admin-chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
     </button>
     <div class="admin-acc-body">
       <button class="secondary" onclick="runAdminTool('DISTRIBUTE_SURPLUS')">توزيع الفائض</button>
@@ -473,14 +575,15 @@
 
 <!-- شريط التنقل السفلي -->
 <div id="bottomNav" class="nav hidden">
-  <button id="navBtn_tabHome" class="active" onclick="switchTab('tabHome', this)"><span class="nav-ico">🏠</span><span>الرئيسية</span></button>
-  <button id="navBtn_tabOps" onclick="switchTab('tabOps', this)"><span class="nav-ico">📒</span><span>العمليات</span></button>
+  <button id="navBtn_tabHome" class="active" onclick="switchTab('tabHome', this)"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></span><span>الرئيسية</span></button>
+  <button id="navBtn_tabOps" onclick="switchTab('tabOps', this)"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><span>العمليات</span></button>
   <button id="navBtn_tabRequests" onclick="switchTab('tabRequests', this)">
-    <span class="nav-ico">📋</span><span>الطلبات</span>
+    <span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg></span><span>الطلبات</span>
     <span id="navPendingBadge" class="nav-pill hidden">0</span>
   </button>
-  <button id="navBtn_tabLoans" onclick="switchTab('tabLoans', this)"><span class="nav-ico">🤝</span><span>السلف</span></button>
-  <button id="navBtn_tabAdmin" class="hidden" onclick="switchTab('tabAdmin', this)"><span class="nav-ico">🛠️</span><span>الإدارة</span></button>
+  <button id="navBtn_tabLoans" onclick="switchTab('tabLoans', this)"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg></span><span>السلف</span></button>
+  <button id="navBtn_tabAdmin" class="hidden" onclick="switchTab('tabAdmin', this)"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><span>الإدارة</span>
+    <span id="navAdminBadge" class="nav-pill hidden">0</span></button>
 </div>
 
 
@@ -488,7 +591,7 @@
 <div id="sheetSettings" class="sheet-backdrop hidden" onclick="backdropClose(event, 'sheetSettings')">
   <div class="sheet-panel" onclick="event.stopPropagation()">
     <div class="sheet-head">
-      <strong>⚙️ الإعدادات</strong>
+      <strong class="sheet-title"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>الإعدادات</strong>
       <button type="button" class="close-x" onclick="closeSheet('sheetSettings')">إغلاق</button>
     </div>
     <div class="set-sec" style="margin-top:4px;">الحساب</div>
@@ -506,13 +609,13 @@
       </div>
     </div>
     <div class="set-card" style="margin-top:8px;">
-      <div class="set-row head"><div>نوع الإشعار</div><div class="c">📱 الهاتف</div><div class="c">✉️ البريد</div></div>
+      <div class="set-row head"><div>نوع الإشعار</div><div class="c"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span>الهاتف</span></div><div class="c"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>البريد</span></div></div>
       <div id="setNotifRows"></div>
     </div>
     <div id="setSaveMsg" class="help-hint" style="min-height:18px;"></div>
 
     <div class="set-sec">التطبيق</div>
-    <button type="button" class="secondary" onclick="refreshAppCache()">🔄 تحديث التطبيق</button>
+    <button type="button" class="secondary" onclick="refreshAppCache()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> تحديث التطبيق</button>
     <div class="help-hint">يمسح الذاكرة المؤقتة ويحمّل أحدث إصدار. لا يسجّل خروجك.</div>
     <button type="button" class="danger" style="margin-top:14px;" onclick="closeSheet('sheetSettings'); doLogout();">تسجيل الخروج</button>
   </div>
@@ -522,7 +625,7 @@
 <div id="sheetNotifications" class="sheet-backdrop hidden" onclick="backdropClose(event, 'sheetNotifications')">
   <div class="sheet-panel" onclick="event.stopPropagation()">
     <div class="sheet-head">
-      <strong>🔔 التنبيهات والتذكيرات</strong>
+      <strong class="sheet-title"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>التنبيهات والتذكيرات</strong>
       <div style="display:flex; gap:6px;">
         <button type="button" class="close-x" onclick="closeSheet('sheetNotifications')">إغلاق</button>
       </div>
@@ -705,9 +808,9 @@
   const SEEN_BROWSER_NOTIFS = new Set();
   const WEEKDAY_NAMES = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   const FONT_SCALE_PRESETS = [
-    { scale: 1.08, navIcon: 22, label: '🔍 تكبير الخط' },
-    { scale: 1.24, navIcon: 26, label: '🔍 تكبير أكثر' },
-    { scale: 1.40, navIcon: 30, label: '🔍 الخط العادي' }
+    { scale: 1.08, navIcon: 22, label: 'تكبير الخط' },
+    { scale: 1.24, navIcon: 26, label: 'تكبير أكثر' },
+    { scale: 1.40, navIcon: 30, label: 'الخط العادي' }
   ];
   let FONT_SCALE_IDX = 0;
 
@@ -741,7 +844,7 @@
     document.documentElement.style.setProperty('--font-scale', String(preset.scale));
     document.documentElement.style.setProperty('--nav-icon-size', preset.navIcon + 'px');
     const btn = document.getElementById('fontScaleBtn');
-    if (btn) btn.textContent = preset.label;
+    if (btn) btn.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-type"/></svg><span>' + preset.label + '</span>';
     try { localStorage.setItem(getScaleStorageKey(), String(FONT_SCALE_IDX)); } catch (e) {}
   }
 
@@ -892,7 +995,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
 
     const pb = document.getElementById('setPushBox'); clearEl(pb);
     const ps = pushStatus();
-    addText(pb, 'div', (ps.kind === 'on' ? '✅ ' : '🔕 ') + ps.text).style.cssText = 'font-size:13.5px; line-height:1.6;';
+    addText(pb, 'div', (ps.kind === 'on' ? '✓ ' : '○ ') + ps.text).style.cssText = 'font-size:13.5px; line-height:1.6;';
     if (ps.kind === 'ask') {
       const b = addText(pb, 'button', 'تفعيل إشعارات الهاتف'); b.type = 'button';
       b.onclick = () => { Notification.requestPermission().then(() => renderSettings()).catch(() => renderSettings()); };
@@ -908,7 +1011,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
       if (g.adminOnly && !isAdminUser()) return;
       const row = document.createElement('div'); row.className = 'set-row';
       addText(row, 'div', g.label);
-      [['push', '📱'], ['email', '✉️']].forEach(([kind]) => {
+      ['push', 'email'].forEach(kind => {
         const cell = document.createElement('div'); cell.className = 'c';
         const lab = document.createElement('label'); lab.className = 'sw';
         const inp = document.createElement('input'); inp.type = 'checkbox';
@@ -1063,10 +1166,10 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
 
   function openActionSheet(kind) {
     const titles = {
-      deposit: '➕ إيداع',
-      expense: '💸 صرف / طلب توفير',
-      loan: '🤝 سلفة',
-      suggest_cat: '💡 اقتراح صنف جديد'
+      deposit: 'إيداع',
+      expense: 'صرف / طلب توفير',
+      loan: 'سلفة',
+      suggest_cat: 'اقتراح صنف جديد'
     };
     document.getElementById('actionSheetTitle').textContent = titles[kind] || 'إجراء';
     document.querySelectorAll('.action-form').forEach(f => f.classList.add('hidden'));
@@ -1116,7 +1219,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
         box.textContent = `سيُسجّل كطلب توفير مبلغ بقيمة ${amt.toLocaleString()} دج (${catTxt}).`;
       } else if (c) {
         if (amt > Number(c.available)) {
-          box.textContent = `⚠️ المبلغ (${amt.toLocaleString()}) أكبر من المتاح في (${c.name}) وهو ${Number(c.available).toLocaleString()} دج.`;
+          box.textContent = `تنبيه: المبلغ (${amt.toLocaleString()}) أكبر من المتاح في (${c.name}) وهو ${Number(c.available).toLocaleString()} دج.`;
           return;
         }
         const rem = Math.max(0, c.available - amt);
@@ -1424,6 +1527,38 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     sp.classList.add('gone');
     setTimeout(() => sp.classList.add('hidden'), 300);
   }
+  function splashVisible() {
+    const sp = document.getElementById('splash');
+    return !!sp && !sp.classList.contains('gone') && !sp.classList.contains('hidden');
+  }
+  // شاشة خطأ بدل الدوران إلى ما لا نهاية
+  function showStartupError(msg) {
+    const sp = document.getElementById('splash');
+    if (!sp) return;
+    sp.classList.remove('gone', 'hidden');
+    sp.innerHTML = '<div class="logo"><svg class="ic" style="width:40px;height:40px" aria-hidden="true"><use href="#i-warn"/></svg></div>' +
+      '<div class="splash-name">تعذّر فتح التطبيق</div>' +
+      '<div class="splash-msg"></div>' +
+      '<div class="splash-actions"><button type="button" id="spRetry">إعادة المحاولة</button><button type="button" id="spClear">مسح الذاكرة المؤقتة</button><button type="button" id="spOut">تسجيل الخروج</button></div>';
+    sp.querySelector('.splash-msg').textContent = msg ? String(msg).slice(0, 160) : 'حدث خطأ غير متوقع';
+    document.getElementById('spRetry').onclick = () => location.reload();
+    document.getElementById('spClear').onclick = () => refreshAppCache();
+    document.getElementById('spOut').onclick = () => { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} clearCachedState(); location.reload(); };
+  }
+  function showRenderError(e) {
+    console.error('renderApp failed', e);
+    let bar = document.getElementById('renderErrorBar');
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'renderErrorBar';
+      document.body.appendChild(bar);
+    }
+    bar.innerHTML = '';
+    const t = document.createElement('span'); t.textContent = 'تعذّر عرض جزء من الصفحة: ' + ((e && e.message) ? e.message : e);
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'تحديث التطبيق'; b.onclick = () => refreshAppCache();
+    bar.appendChild(t); bar.appendChild(b);
+  }
+  window.addEventListener('error', ev => { setTimeout(() => { if (!STATE && splashVisible()) showStartupError(ev && ev.message); }, 4000); });
+  window.addEventListener('unhandledrejection', ev => { setTimeout(() => { if (!STATE && splashVisible()) showStartupError(ev && ev.reason && ev.reason.message); }, 4000); });
   function setSyncing(on) { document.getElementById('syncBar').classList.toggle('hidden', !on); }
 
   function enterAppWithData(data) {
@@ -1439,9 +1574,9 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     document.getElementById('appView').classList.remove('hidden');
     document.getElementById('bottomNav').classList.remove('hidden');
     requestBrowserPushIfNeeded();
-    renderApp();
+    try { renderApp(); } catch (e) { showRenderError(e); }
     hideSplash();
-    runPendingGo();
+    try { runPendingGo(); } catch (e) {}
   }
 
   async function doLogin() {
@@ -1475,35 +1610,46 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
   }
 
   async function restoreSessionOnLoad() {
-    loadUserFontScale();
-    initReminderControls();
-    toggleReminderScheduleInputs();
-    const saved = getStoredToken();
-    if (!saved) { hideSplash(); return; }
-    SESSION_TOKEN = saved;
-    document.getElementById('loginView').classList.add('hidden');
-    const cached = readCachedState();
-    if (cached && cached.user) { SKIP_SYSTEM_NOTIFY = true; try { enterAppWithData(cached); } finally { SKIP_SYSTEM_NOTIFY = false; } } // عرض فوري لآخر بيانات محفوظة
-    // مهلة أمان: إن تأخر الخادم ولا توجد بيانات محفوظة نعرض شاشة الدخول
+    // مهلة أمان تُضبط أولاً: لا دوران بلا نهاية مهما حدث
     const failsafe = setTimeout(() => {
-      if (!STATE) { document.getElementById('loginView').classList.remove('hidden'); hideSplash(); }
-    }, 20000);
-    setSyncing(true);
+      if (splashVisible()) {
+        if (!STATE) showStartupError('تأخّر الخادم في الرد. تحقق من الاتصال ثم أعد المحاولة.');
+        else hideSplash();
+      }
+    }, 15000);
     try {
-      const data = await callApi('getDashboardData', { sessionToken: saved });
-      enterAppWithData(data);
-    } catch (e) {
-      const msg = (e && e.message) ? e.message : '';
-      if (msg.indexOf('الجلسة') !== -1 || msg.indexOf('انتهت') !== -1 || msg.indexOf('نشط') !== -1) {
-        doLogout(true);
-      } else if (!STATE) {
-        // لا اتصال ولا بيانات محفوظة: شاشة الدخول مع إبقاء الرمز
-        document.getElementById('loginView').classList.remove('hidden');
-        hideSplash();
-      } // وإلا نبقى على البيانات المحفوظة دون تسجيل خروج
+      loadUserFontScale();
+      initReminderControls();
+      toggleReminderScheduleInputs();
+      const saved = getStoredToken();
+      if (!saved) { hideSplash(); return; }
+      SESSION_TOKEN = saved;
+      document.getElementById('loginView').classList.add('hidden');
+      const cached = readCachedState();
+      if (cached && cached.user) {
+        SKIP_SYSTEM_NOTIFY = true;
+        try { enterAppWithData(cached); } catch (e) { clearCachedState(); STATE = null; console.error('cached state', e); }
+        finally { SKIP_SYSTEM_NOTIFY = false; }
+      }
+      setSyncing(true);
+      try {
+        const data = await callApi('getDashboardData', { sessionToken: saved });
+        enterAppWithData(data);
+      } catch (e) {
+        const msg = (e && e.message) ? e.message : '';
+        if (msg.indexOf('الجلسة') !== -1 || msg.indexOf('انتهت') !== -1 || msg.indexOf('نشط') !== -1) {
+          doLogout(true);
+        } else if (!STATE) {
+          document.getElementById('loginView').classList.remove('hidden');
+          hideSplash();
+        }
+      } finally {
+        setSyncing(false);
+      }
+    } catch (fatal) {
+      showStartupError(fatal && fatal.message);
     } finally {
       clearTimeout(failsafe);
-      setSyncing(false);
     }
   }
   window.addEventListener('DOMContentLoaded', restoreSessionOnLoad);
@@ -2231,13 +2377,46 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
         });
       }
 
+      const admCatDiv = document.getElementById('adminCatList');
+      clearEl(admCatDiv);
+      const catById = {}; STATE.categories.forEach(c => { catById[c.cat_id] = c; });
+      const kidsOf = {};
+      STATE.categories.forEach(c => { if (c.parent_id && catById[c.parent_id]) (kidsOf[c.parent_id] = kidsOf[c.parent_id] || []).push(c); });
+      const roots = STATE.categories.filter(c => !c.parent_id || !catById[c.parent_id]);
+      const fmt = v => Number(v || 0).toLocaleString();
+      const metaLine = (c, withShare) => {
+        const capTxt = (c.cap !== null && c.cap !== undefined) ? fmt(c.cap) : 'بلا سقف';
+        const bits = [];
+        if (withShare) bits.push(`${Number(c.percentage || 0)} ن (${getRelativeSharePct(c)}%)`);
+        bits.push(`سقف ${capTxt}`, `حد الموافقة ${fmt(c.approval_limit)}`);
+        return bits.join(' • ');
+      };
+      const stateLine = c => `متاح ${fmt(c.available)} دج` + (Number(c.reserved || 0) > 0 ? ` • محجوز ${fmt(c.reserved)} دج` : '');
+      const makeActions = (c, isRoot) => {
+        const act = document.createElement('div'); act.className = 'cat-actions';
+        const bEdit = addText(act, 'button', 'تعديل', 'secondary btn-sm'); bEdit.type = 'button';
+        bEdit.onclick = () => openCategoryForm('edit', c);
+        if (isRoot && c.cat_id !== 'SURPLUS') {
+          const bKid = addText(act, 'button', '＋ فرع', 'secondary btn-sm'); bKid.type = 'button';
+          bKid.onclick = () => openCategoryForm('child', null, c.cat_id);
+        }
+        if (c.cat_id !== 'SURPLUS') {
+          const bTg = addText(act, 'button', c.active ? 'تعطيل' : 'تفعيل', (c.active ? 'ghost' : 'secondary') + ' btn-sm'); bTg.type = 'button';
+          bTg.onclick = () => toggleCategoryStatus(c.cat_id);
+        }
+        return act;
+      };
+
       // تحديث عدادات أقسام الإدارة وفتح الأقسام التي تتطلب إجراء
 const quorumPendingCount = pendingReqs.filter(a => a.req_type === 'QUORUM_CHANGE').length;
 const catSugPendingCount = pendingReqs.filter(a => a.req_type === 'CATEGORY_SUGGESTION').length;
-syncAdminBadgeAndAutoOpen('accAdminQuorum', 'badgeAdminQuorum', quorumPendingCount);
+syncAdminBadgeAndAutoOpen('accAdminWeights', 'badgeAdminQuorum', quorumPendingCount);
 syncAdminBadgeAndAutoOpen('accAdminUsers', 'badgeAdminUsers', pendingUsers.length);
 syncAdminBadgeAndAutoOpen('accAdminReserved', 'badgeAdminReserved', reservedReqs.length);
 syncAdminBadgeAndAutoOpen('accAdminCats', 'badgeAdminCats', catSugPendingCount);
+      const adminTodo = pendingUsers.length + reservedReqs.length;
+      const navAdm = document.getElementById('navAdminBadge');
+      if (navAdm) { navAdm.textContent = String(adminTodo); navAdm.classList.toggle('hidden', adminTodo === 0); }
 
 // زر طي/فتح كل الفروع في الإدارة
 const hasAnyAdminSubs = Object.keys(kidsOf).length > 0;

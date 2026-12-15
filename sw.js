@@ -1,6 +1,6 @@
 // غيّر رقم الإصدار عند كل تحديث لملفات التطبيق
-const CACHE_NAME = 'sandouq-pwa-v7';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'sandouq-pwa-v8';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-64.png'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
