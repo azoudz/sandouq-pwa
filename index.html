@@ -11,7 +11,8 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" media="print" onload="this.media=\'all\'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap"></noscript>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="format-detection" content="telephone=no">
@@ -237,7 +238,7 @@
     .quick-grid .quick-btn:nth-child(3) .ico { background: #e8effd; color: #1d4ed8; }
     .quick-btn .ic { width: 1em; height: 1em; stroke-width: 2; }
     /* الشريط السفلي */
-    .nav { background: rgba(255,255,255,.97); backdrop-filter: blur(10px); border-top: none; border-radius: 22px 22px 0 0; box-shadow: 0 -8px 26px -12px rgba(15,23,42,.28); padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); }
+    .nav { background: rgba(255,255,255,.97); border-top: none; border-radius: 22px 22px 0 0; box-shadow: 0 -8px 26px -12px rgba(15,23,42,.28); padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); }
     .nav button { border-top: none; border-radius: 16px; min-height: 58px; font-weight: 700; gap: 3px; background: none; box-shadow: none; }
     .nav button .nav-ico { display: grid; place-items: center; width: 56px; height: 32px; border-radius: 16px; transition: background .15s; }
     .nav button .nav-ico .ic { width: 1em; height: 1em; stroke-width: 1.8; vertical-align: 0; }
@@ -254,7 +255,7 @@
     .progress-fill { background: linear-gradient(90deg, #14a392, #0e8074); }
     .feed-row { border-bottom: 1px solid #eef2f6; }
     /* النوافذ */
-    .sheet-backdrop { background: rgba(15,23,42,.52); backdrop-filter: blur(2px); }
+    .sheet-backdrop { background: rgba(15,23,42,.52); }
     .sheet-panel { border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
     .sheet-panel::before { content: ""; display: block; width: 42px; height: 4px; border-radius: 4px; background: #d3dce6; margin: 2px auto 12px; }
     .sheet-head { border-bottom: none; padding-bottom: 4px; }
@@ -279,6 +280,13 @@
     #splash .splash-actions button:first-child { background: #fff; color: #0a5a52; border-color: #fff; }
     #renderErrorBar { position: fixed; top: 0; left: 0; right: 0; z-index: 180; background: #b91c1c; color: #fff; padding: 8px 12px; display: flex; gap: 10px; align-items: center; justify-content: space-between; font-size: 13px; }
     #renderErrorBar button { width: auto; margin: 0; min-height: 32px; padding: 4px 12px; background: #fff; color: #b91c1c; box-shadow: none; }
+
+    .member-card { border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; background: #fff; }
+    .member-card.off { opacity: .75; background: #f8fafc; }
+    .member-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .member-head .badge { margin-inline-start: 6px; }
+    .member-email { font-size: 12.5px; color: #64748b; margin-top: 2px; word-break: break-all; text-align: right; }
+    .help-text { font-size: 13.5px; line-height: 1.8; color: #475569; margin: 4px 0 10px; }
   </style>
 </head>
 <body>
@@ -306,6 +314,7 @@
 <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
 <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
 <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 21v-5h-5"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.2A5.5 5.5 0 0 1 21.5 20"/></symbol>
 <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5h.01"/></symbol>
 </defs></svg>
 <div id="updateBanner" class="hidden"><span>يتوفر إصدار أحدث من التطبيق</span><button type="button" onclick="location.reload()">تحديث الآن</button></div>
@@ -365,20 +374,20 @@
     <svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>
   </button>
 </div>
-      <div style="opacity:0.94;"><span id="userName"></span> • وزن تصويتك <strong id="userWeightBadge">0%</strong></div>
+      <div style="opacity:0.94;"><span id="userName"></span> • قوة صوتك <strong id="userWeightBadge">0%</strong></div>
       <div class="balance-big"><span id="totalAvailable">0</span> دج</div>
       <div style="opacity:0.92;">المتاح الآن</div>
       <div class="sub-stats">
         <span>الإجمالي: <strong id="totalBalance">0</strong></span>
         <span>محجوز: <strong id="totalReserved">0</strong></span>
-        <span>إيداع مؤجل: <strong id="totalCommitments">0</strong></span>
+        <span>وعود إيداع: <strong id="totalCommitments">0</strong></span>
       </div>
     </div>
 
     <!-- أزرار الإجراءات السريعة -->
     <div class="quick-grid">
       <button type="button" class="quick-btn" onclick="openActionSheet('deposit')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-in"/></svg></span><span>إيداع</span></button>
-      <button type="button" class="quick-btn" onclick="openActionSheet('expense')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span><span>صرف / طلب توفير</span></button>
+      <button type="button" class="quick-btn" onclick="openActionSheet('expense')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></span><span>صرف / طلب مبلغ</span></button>
       <button type="button" class="quick-btn" onclick="openActionSheet('loan')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg></span><span>سلفة</span></button>
     </div>
 
@@ -406,8 +415,8 @@
     <div id="tabOps" class="tab hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h3 style="margin:0;">الإيداعات المؤجلة</h3>
-          <button type="button" style="width:auto; padding:6px 11px; margin:0;" onclick="openDepositWithKind('DEFERRED')">+ مؤجل</button>
+          <h3 style="margin:0;">وعود الإيداع</h3>
+          <button type="button" style="width:auto; padding:6px 11px; margin:0;" onclick="openDepositWithKind('DEFERRED')">+ وعد جديد</button>
         </div>
         <div id="commitmentsList" style="margin-top:8px;"></div>
       </div>
@@ -419,17 +428,17 @@
       </div>
     </div>
 
-    <!-- 3. الطلبات (التصويت + طلبات توفير المبالغ) -->
+    <!-- 3. الطلبات (التصويت + مبالغ مطلوبة) -->
     <div id="tabRequests" class="tab hidden">
       <div class="card">
-        <h3 style="margin:0 0 6px;">الموافقات (العتبة <span id="quorumLabel">60</span>%)</h3>
+        <h3 style="margin:0 0 6px;">الموافقات (المطلوب أكثر من <span id="quorumLabel">60</span>%)</h3>
         <div id="publicApprovalsList"></div>
       </div>
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h3 style="margin:0;">طلبات توفير المبالغ</h3>
-          <button type="button" class="ghost" style="width:auto; padding:6px 10px; margin:0;" onclick="openExpenseWithKind('NEED')">+ طلب توفير</button>
+          <h3 style="margin:0;">مبالغ مطلوبة</h3>
+          <button type="button" class="ghost" style="width:auto; padding:6px 10px; margin:0;" onclick="openExpenseWithKind('NEED')">+ طلب مبلغ</button>
         </div>
         <div id="needsList" style="margin-top:8px;"></div>
       </div>
@@ -446,7 +455,7 @@
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 6px;">سجل الإرجاع</h3>
+        <h3 style="margin:0 0 6px;">سجل التسديد</h3>
         <div id="repaymentsFeed"></div>
       </div>
     </div>
@@ -457,7 +466,7 @@
   <div class="card admin-acc collapsed" id="accAdminWeights">
     <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminWeights')">
       <span class="admin-acc-title">
-        <span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg>أوزان التصويت ونسبة الاعتماد</span>
+        <span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg>قوة الأصوات والنسبة المطلوبة</span>
         <span id="badgeAdminQuorum" class="count-pill warn-pill hidden">0</span>
       </span>
       <span class="admin-chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
@@ -466,13 +475,27 @@
       <div id="weightsSummaryList" style="margin-top:8px;"></div>
       <div class="grid-2" style="margin-top:8px;">
         <input type="number" id="newQuorumInput" placeholder="النسبة الجديدة %" min="1" max="99" inputmode="decimal">
-        <button type="button" id="reqQuorumBtn" onclick="submitQuorumChange()">طلب تعديل بالإجماع</button>
+        <button type="button" id="reqQuorumBtn" onclick="submitQuorumChange()">اقتراح تغيير النسبة</button>
       </div>
       <div id="quorumMsg" class="msg hidden"></div>
     </div>
   </div>
 
   <!-- 2. طلبات الحسابات (يُفتح تلقائياً إذا وُجدت طلبات) -->
+  <!-- الأعضاء: تعديل وتعطيل وحذف ودمج -->
+  <div class="card admin-acc collapsed" id="accAdminMembers">
+    <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminMembers')">
+      <span class="admin-acc-title">
+        <span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>الأعضاء</span>
+      </span>
+      <span class="admin-chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
+    </button>
+    <div class="admin-acc-body">
+      <div class="help-hint" style="margin-top:8px;">إذا سجّل شخص بحسابين، استعمل «دمج» لنقل كل عملياته إلى حسابه الصحيح ثم يُحذف الحساب المكرر.</div>
+      <div id="adminMembersList" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
   <div class="card admin-acc collapsed" id="accAdminUsers">
     <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminUsers')">
       <span class="admin-acc-title">
@@ -490,7 +513,7 @@
   <div class="card admin-acc collapsed" id="accAdminReserved">
     <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminReserved')">
       <span class="admin-acc-title">
-        <span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>المحجوز بانتظار التأكيد</span>
+        <span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>مبالغ جاهزة للصرف (تنتظر تأكيدك)</span>
         <span id="badgeAdminReserved" class="count-pill warn-pill hidden">0</span>
       </span>
       <span class="admin-chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
@@ -520,14 +543,14 @@
         <input type="text" id="catNameInput" placeholder="اسم الصنف">
         <input type="text" id="catDescInput" placeholder="وصف مختصر لما يغطيه هذا الصنف">
         <select id="catParentInput"></select>
-        <div class="help-hint" id="catParentHint">اتركه «بلا أصل» لصنف رئيسي، أو اختر صنفاً ليكون هذا فرعاً تحته.</div>
+        <div class="help-hint" id="catParentHint">اتركه «بلا أصل» إذا كان صنفاً رئيسياً، أو اختر صنفاً رئيسياً ليكون هذا فرعاً تابعاً له.</div>
         <div class="grid-2">
-          <input type="number" id="catPctInput" placeholder="النقاط" step="any" oninput="updateCatPctPreview()" inputmode="decimal">
+          <input type="number" id="catPctInput" placeholder="الحصة (رقم مثل 10)" step="any" oninput="updateCatPctPreview()" inputmode="decimal">
           <input type="text" id="catPctPreview" placeholder="0%" readonly style="background:#f8fafc; color:#475569;">
         </div>
         <div class="grid-2">
-          <input type="number" id="catCapInput" placeholder="السقف (اختياري)" step="any" inputmode="decimal">
-          <input type="number" id="catLimitInput" placeholder="حد الموافقة" step="any" inputmode="decimal">
+          <input type="number" id="catCapInput" placeholder="أعلى رصيد (اختياري)" step="any" inputmode="decimal">
+          <input type="number" id="catLimitInput" placeholder="المبلغ الذي يحتاج موافقة" step="any" inputmode="decimal">
         </div>
         <select id="catActiveInput" onchange="updateCatPctPreview()">
           <option value="TRUE">نشط</option>
@@ -543,10 +566,10 @@
     </div>
   </div>
 
-  <!-- 5. تحويل بين الأصناف -->
+  <!-- 5. نقل مبلغ بين الأصناف -->
   <div class="card admin-acc collapsed" id="adminTransferCard">
     <button type="button" class="admin-acc-head" onclick="toggleAdminSection('adminTransferCard')">
-      <span class="admin-acc-title"><span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>تحويل بين الأصناف</span></span>
+      <span class="admin-acc-title"><span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>نقل مبلغ بين الأصناف</span></span>
       <span class="admin-chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
     </button>
     <div class="admin-acc-body">
@@ -554,21 +577,21 @@
       <select id="transTo"></select>
       <input type="number" id="transAmount" placeholder="المبلغ" step="any" inputmode="decimal">
       <input type="text" id="transReason" placeholder="السبب">
-      <button id="transBtn" onclick="doTransfer()">تحويل</button>
+      <button id="transBtn" onclick="doTransfer()">نقل المبلغ</button>
     </div>
   </div>
 
   <!-- 6. التوزيع -->
   <div class="card admin-acc collapsed" id="accAdminDist">
     <button type="button" class="admin-acc-head" onclick="toggleAdminSection('accAdminDist')">
-      <span class="admin-acc-title"><span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-pie"/></svg>التوزيع والفائض</span></span>
+      <span class="admin-acc-title"><span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-pie"/></svg>الفائض وتقسيم الرصيد</span></span>
       <span class="admin-chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
     </button>
     <div class="admin-acc-body">
-      <button class="secondary" onclick="runAdminTool('DISTRIBUTE_SURPLUS')">توزيع الفائض</button>
-      <div class="help-hint">يوزّع الرصيد المتاح في «الفائض» على الأصناف النشطة التي لديها مساحة متاحة.</div>
-      <button class="warn" onclick="runAdminTool('REDISTRIBUTE_ALL')">إعادة توزيع المتاح</button>
-      <div class="help-hint">يجمع الأرصدة المتاحة غير المحجوزة ويعيد توزيعها حسب النقاط والأسقف الحالية.</div>
+      <button class="secondary" onclick="runAdminTool('DISTRIBUTE_SURPLUS')">وزّع الفائض</button>
+      <div class="help-hint">يأخذ المبلغ الموجود في «الفائض» ويقسمه على الأصناف التي ما زال فيها مكان.</div>
+      <button class="warn" onclick="runAdminTool('REDISTRIBUTE_ALL')">إعادة تقسيم الرصيد</button>
+      <div class="help-hint">يجمع الرصيد غير المحجوز من الأصناف الرئيسية ويقسمه من جديد حسب الحصص الحالية.</div>
     </div>
   </div>
 </div>
@@ -607,6 +630,7 @@
         <div><strong>استلام الإشعارات بالبريد</strong><div class="help-hint" style="margin:0;">مفتاح عام يوقف كل رسائل البريد إذا أُغلق</div></div>
         <label class="sw"><input type="checkbox" id="setEmailMaster" onchange="onEmailMasterChange(this.checked)"><span></span></label>
       </div>
+      <div id="setEmailExtra"></div>
     </div>
     <div class="set-card" style="margin-top:8px;">
       <div class="set-row head"><div>نوع الإشعار</div><div class="c"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span>الهاتف</span></div><div class="c"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>البريد</span></div></div>
@@ -617,6 +641,7 @@
     <div class="set-sec">التطبيق</div>
     <button type="button" class="secondary" onclick="refreshAppCache()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> تحديث التطبيق</button>
     <div class="help-hint">يمسح الذاكرة المؤقتة ويحمّل أحدث إصدار. لا يسجّل خروجك.</div>
+    <div id="setPerf" class="help-hint"></div>
     <button type="button" class="danger" style="margin-top:14px;" onclick="closeSheet('sheetSettings'); doLogout();">تسجيل الخروج</button>
   </div>
 </div>
@@ -689,36 +714,36 @@
     <!-- الإيداع -->
     <div id="form_deposit" class="action-form hidden">
       <div class="grid-2">
-        <button type="button" id="choiceDeferredBtn" class="seg-choice active-choice" onclick="selectDepositKind('DEFERRED')">مؤجل (وعد لاحق)</button>
-        <button type="button" id="choiceImmediateBtn" class="seg-choice" onclick="selectDepositKind('IMMEDIATE')">مباشر (واصل الآن)</button>
+        <button type="button" id="choiceDeferredBtn" class="seg-choice active-choice" onclick="selectDepositKind('DEFERRED')">وعد: سأودع لاحقاً</button>
+        <button type="button" id="choiceImmediateBtn" class="seg-choice" onclick="selectDepositKind('IMMEDIATE')">أودعت الآن</button>
       </div>
       <div class="guide-box">
-        <div><strong>• مؤجل:</strong> يُسجّل كوعد إيداع سيصل لاحقاً دون إضافته للرصيد المتاح الآن.</div>
-        <div><strong>• مباشر:</strong> مبلغ وصل فعلياً الآن ويُضاف للرصيد ويُوزّع حسب الإعداد.</div>
+        <div><strong>• وعد:</strong> يُسجَّل كوعد بأنك ستودع المبلغ لاحقاً. لا يُضاف للرصيد الآن.</div>
+        <div><strong>• أودعت الآن:</strong> المبلغ وصل فعلاً. يُضاف للرصيد الآن ويُقسَّم على الأصناف.</div>
       </div>
       <input type="hidden" id="depositKindVal" value="DEFERRED">
 
       <select id="contribMode" onchange="toggleTargetCat(); updateActionPreview('deposit');">
-        <option value="GENERAL">توزيع عام على الأصناف</option>
-        <option value="DIRECT">مباشر في صنف محدد</option>
+        <option value="GENERAL">قسّمه على كل الأصناف</option>
+        <option value="DIRECT">ضعه في صنف واحد</option>
       </select>
       <div id="targetCatWrap" class="hidden"><select id="contribCat" onchange="updateActionPreview('deposit')"></select></div>
       <input type="number" id="contribAmount" placeholder="المبلغ" step="any" oninput="updateActionPreview('deposit')" inputmode="decimal">
       <input type="text" id="contribNotes" placeholder="ملاحظة">
       <div id="preview_deposit" class="summary-box hidden"></div>
-      <button id="contribBtn" onclick="submitUnifiedDeposit()">حفظ الإيداع المؤجل</button>
+      <button id="contribBtn" onclick="submitUnifiedDeposit()">حفظ الوعد</button>
       <div id="contribMsg" class="msg hidden"></div>
     </div>
 
     <!-- الصرف وطلب توفير المبالغ -->
     <div id="form_expense" class="action-form hidden">
       <div class="grid-2">
-        <button type="button" id="choiceDirectExpBtn" class="seg-choice active-choice" onclick="selectExpenseKind('DIRECT')">صرف من رصيد متاح</button>
-        <button type="button" id="choiceNeedExpBtn" class="seg-choice" onclick="selectExpenseKind('NEED')">طلب توفير مبلغ</button>
+        <button type="button" id="choiceDirectExpBtn" class="seg-choice active-choice" onclick="selectExpenseKind('DIRECT')">صرف الآن</button>
+        <button type="button" id="choiceNeedExpBtn" class="seg-choice" onclick="selectExpenseKind('NEED')">طلب مبلغ</button>
       </div>
       <div class="guide-box">
-        <div><strong>• صرف من رصيد متاح:</strong> خصم فوري من صنف يتوفر فيه رصيد كافٍ.</div>
-        <div><strong>• طلب توفير مبلغ:</strong> تسجيل حاجة لمبلغ (محدد أو عام) ليُتابع توفره أو يُمول ويُصرف لاحقاً.</div>
+        <div><strong>• صرف الآن:</strong> يُخصم المبلغ فوراً من صنف رصيده يكفي.</div>
+        <div><strong>• طلب مبلغ:</strong> تقول فيه إنك تحتاج مبلغاً. يستطيع الأعضاء إيداعه، ثم يُصرف لك بعد ذلك.</div>
       </div>
       <input type="hidden" id="expenseKindVal" value="DIRECT">
 
@@ -733,8 +758,8 @@
 
     <!-- السلفة -->
     <div id="form_loan" class="action-form hidden">
-      <div class="guide-box">حدّد من سيستلم السلفة من القائمة أو اختر «شخص آخر». يُسجّل تلقائياً اسم من أنشأ الطلب واسم المستفيد.</div>
-      <div style="color:#475569; margin-top:8px;">منشئ السلفة: <strong id="loanCreatorLabel"></strong></div>
+      <div class="guide-box">اختر من سيستلم السلفة، أو اختر «شخص آخر» واكتب اسمه. يُسجَّل اسمك واسم المستفيد تلقائياً.</div>
+      <div style="color:#475569; margin-top:8px;">صاحب الطلب: <strong id="loanCreatorLabel"></strong></div>
       <select id="loanBorrowerSelect" onchange="toggleOtherBorrower()"></select>
       <input type="text" id="loanBorrowerOther" class="hidden" placeholder="اكتب اسم المستفيد من السلفة">
       <input type="number" id="loanAmount" placeholder="المبلغ" step="any" oninput="updateActionPreview('loan')" inputmode="decimal">
@@ -746,13 +771,13 @@
 
     <!-- اقتراح صنف جديد -->
     <div id="form_suggest_cat" class="action-form hidden">
-      <div class="guide-box">اكتب اسم الصنف ووصفه بوضوح؛ سيُعرض للتصويت ويُعتمد عند تجاوز نسبة الاعتماد المعتمدة.</div>
+      <div class="guide-box">اكتب اسم الصنف وما يغطيه. سيصوّت عليه الأعضاء، ويُعتمد إذا وافق عدد كافٍ منهم.</div>
       <input type="text" id="sugCatName" placeholder="اسم الصنف المقترح">
       <input type="text" id="sugCatDesc" placeholder="وصف الصنف (ما الذي يغطيه؟)">
       <select id="sugCatParent"></select>
       <div class="grid-2">
-        <input type="number" id="sugCatCap" placeholder="سقف مقترح (اختياري)" step="any" inputmode="decimal">
-        <input type="number" id="sugCatLimit" placeholder="حد الموافقة (اختياري)" step="any" inputmode="decimal">
+        <input type="number" id="sugCatCap" placeholder="أعلى رصيد مقترح (اختياري)" step="any" inputmode="decimal">
+        <input type="number" id="sugCatLimit" placeholder="المبلغ الذي يحتاج موافقة (اختياري)" step="any" inputmode="decimal">
       </div>
       <button id="sugCatBtn" onclick="submitCategorySuggestion()">إرسال الاقتراح للتصويت</button>
       <div id="sugCatMsg" class="msg hidden"></div>
@@ -815,22 +840,22 @@
   let FONT_SCALE_IDX = 0;
 
   const TX_LABELS = {
-    'DIRECT_CONTRIBUTION': 'إيداع مباشر',
+    'DIRECT_CONTRIBUTION': 'إيداع في صنف',
     'CONTRIBUTION_ALLOC': 'إيداع عام',
-    'EXPENSE': 'مصروف',
-    'NEED_EXPENSE': 'صرف طلب توفير',
-    'EXPENSE_RESERVED': 'مصروف محجوز',
+    'EXPENSE': 'صرف',
+    'NEED_EXPENSE': 'صرف لمبلغ مطلوب',
+    'EXPENSE_RESERVED': 'صرف بعد الموافقة',
     'RESERVE': 'حجز',
-    'UNRESERVE': 'تحرير حجز',
+    'UNRESERVE': 'إلغاء حجز',
     'LOAN_OUT': 'سلفة',
-    'LOAN_REPAY': 'إرجاع سلفة',
-    'LOAN_REPAY_SURPLUS': 'إرجاع (فائض)',
-    'SURPLUS_OUT': 'سحب فائض',
-    'SURPLUS_DIST': 'توزيع فائض',
-    'REDISTRIB_OUT': 'تصفير متاح',
-    'REDISTRIB_IN': 'إعادة توزيع',
-    'TRANSFER_OUT': 'تحويل صادر',
-    'TRANSFER_IN': 'تحويل وارد'
+    'LOAN_REPAY': 'تسديد سلفة',
+    'LOAN_REPAY_SURPLUS': 'تسديد زائد',
+    'SURPLUS_OUT': 'سحب من الفائض',
+    'SURPLUS_DIST': 'توزيع الفائض',
+    'REDISTRIB_OUT': 'جمع الرصيد',
+    'REDISTRIB_IN': 'إعادة تقسيم',
+    'TRANSFER_OUT': 'نقل إلى صنف آخر',
+    'TRANSFER_IN': 'نقل من صنف آخر'
   };
 
   function getScaleStorageKey() {
@@ -982,7 +1007,7 @@ const av = addText(leftInfo, 'div', String(STATE.user.name || 'ص').trim().charA
 const txtWrap = document.createElement('div');
 addText(txtWrap, 'strong', STATE.user.name);
 const w = document.getElementById('userWeightBadge');
-addText(txtWrap, 'div', 'وزن التصويت: ' + (w ? w.textContent : '0%')).style.cssText = 'color:#64748b; font-size:12.5px; margin-top:2px;';
+addText(txtWrap, 'div', 'قوة صوتك: ' + (w ? w.textContent : '0%')).style.cssText = 'color:#64748b; font-size:12.5px; margin-top:2px;';
 leftInfo.appendChild(txtWrap);
 acc.appendChild(leftInfo);
 addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'badge badge-ok' : 'badge');
@@ -1004,6 +1029,17 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
       b.onclick = () => showSystemNotification('الصندوق', 'هذا إشعار تجريبي ✔', 'test-' + Date.now(), '', '');
     }
 
+    const ex = document.getElementById('setEmailExtra'); clearEl(ex);
+    addText(ex, 'div', 'بريدك المسجّل: ' + (STATE.user.email_masked || '—')).style.cssText = 'font-size:13px; color:#475569; margin-top:6px;';
+    const btTest = addText(ex, 'button', 'إرسال رسالة تجريبية إلى بريدي', 'secondary btn-sm'); btTest.type = 'button'; btTest.style.marginTop = '8px';
+    btTest.onclick = async () => {
+      btTest.disabled = true;
+      try { const r = await callApi('sendTestEmail', { sessionToken: SESSION_TOKEN }); showToastModal('البريد', r.message); }
+      catch (e) { showToastModal('تعذّر الإرسال', (e && e.message) ? e.message : String(e)); }
+      btTest.disabled = false;
+    };
+    const perf = document.getElementById('setPerf');
+    perf.textContent = (typeof STATE.server_ms === 'number') ? ('زمن آخر تحميل من الخادم: ' + (STATE.server_ms / 1000).toFixed(1) + ' ثانية' + (STATE.from_cache ? ' (من الذاكرة السريعة)' : '')) : '';
     const prefs = STATE.notif_prefs || { emailMaster: true, email: {}, push: {} };
     const master = document.getElementById('setEmailMaster'); master.checked = !!prefs.emailMaster;
     const rows = document.getElementById('setNotifRows'); clearEl(rows);
@@ -1097,7 +1133,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     const isDef = (kind === 'DEFERRED');
     document.getElementById('choiceDeferredBtn').classList.toggle('active-choice', isDef);
     document.getElementById('choiceImmediateBtn').classList.toggle('active-choice', !isDef);
-    document.getElementById('contribBtn').textContent = isDef ? 'حفظ الإيداع المؤجل' : 'تأكيد الإيداع المباشر';
+    document.getElementById('contribBtn').textContent = isDef ? 'حفظ الوعد' : 'تأكيد الإيداع';
     updateActionPreview('deposit');
   }
 
@@ -1106,7 +1142,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     const isDir = (kind === 'DIRECT');
     document.getElementById('choiceDirectExpBtn').classList.toggle('active-choice', isDir);
     document.getElementById('choiceNeedExpBtn').classList.toggle('active-choice', !isDir);
-    document.getElementById('expBtn').textContent = isDir ? 'تأكيد الصرف' : 'تسجيل طلب التوفير';
+    document.getElementById('expBtn').textContent = isDir ? 'تأكيد الصرف' : 'تسجيل طلب المبلغ';
     if (STATE) {
       rebuildExpenseCategoryOptions(isDir);
       renderSelectedExpenseCategoryDesc();
@@ -1141,15 +1177,15 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     if (!STATE) { box.textContent = ''; return; }
     const cid = document.getElementById('expCat').value;
     if (cid === 'GENERAL') {
-      box.textContent = 'طلب توفير عام: لا يرتبط بصنف محدد ويمكن تمويله أو توجيهه لاحقاً.';
+      box.textContent = 'طلب عام: غير مرتبط بصنف معيّن، ويمكن اختيار الصنف لاحقاً عند الصرف.';
       return;
     }
     const cat = (STATE.categories || []).find(c => String(c.cat_id) === String(cid));
     if (!cat) {
-      box.textContent = 'اختر صنفاً لعرض متاحه وحد الموافقة ووصفه.';
+      box.textContent = 'اختر صنفاً لتعرف رصيده المتاح وماذا يغطي.';
       return;
     }
-    const parts = [`متاح الآن: ${Number(cat.available).toLocaleString()} دج • حد الموافقة: ${Number(cat.approval_limit).toLocaleString()} دج`];
+    const parts = [`المتاح الآن: ${Number(cat.available).toLocaleString()} دج • فوق ${Number(cat.approval_limit).toLocaleString()} دج يحتاج موافقة`];
     if (cat.description) parts.push(`الوصف: ${cat.description}`);
     box.textContent = parts.join(' — ');
   }
@@ -1167,7 +1203,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
   function openActionSheet(kind) {
     const titles = {
       deposit: 'إيداع',
-      expense: 'صرف / طلب توفير',
+      expense: 'صرف / طلب مبلغ',
       loan: 'سلفة',
       suggest_cat: 'اقتراح صنف جديد'
     };
@@ -1204,7 +1240,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
       box.classList.remove('hidden');
       const targetTxt = (mode === 'DIRECT' && catMap[cid]) ? `في صنف (${catMap[cid].name})` : 'توزيع عام';
       box.textContent = dKind === 'DEFERRED'
-        ? `سيُسجّل ${amt.toLocaleString()} دج كإيداع مؤجل (${targetTxt}).`
+        ? `سيُسجَّل وعد بإيداع ${amt.toLocaleString()} دج (${targetTxt}).`
         : `سيُضاف ${amt.toLocaleString()} دج الآن (${targetTxt}).`;
     } else if (kind === 'expense') {
       const box = document.getElementById('preview_expense');
@@ -1216,14 +1252,14 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
       box.classList.remove('hidden');
       if (eKind === 'NEED') {
         const catTxt = cid === 'GENERAL' ? 'عام' : (c ? c.name : 'عام');
-        box.textContent = `سيُسجّل كطلب توفير مبلغ بقيمة ${amt.toLocaleString()} دج (${catTxt}).`;
+        box.textContent = `سيُسجَّل طلب مبلغ بقيمة ${amt.toLocaleString()} دج (${catTxt}).`;
       } else if (c) {
         if (amt > Number(c.available)) {
-          box.textContent = `تنبيه: المبلغ (${amt.toLocaleString()}) أكبر من المتاح في (${c.name}) وهو ${Number(c.available).toLocaleString()} دج.`;
+          box.textContent = `تنبيه: المبلغ (${amt.toLocaleString()}) أكبر من الرصيد المتاح في (${c.name}) وهو ${Number(c.available).toLocaleString()} دج.`;
           return;
         }
         const rem = Math.max(0, c.available - amt);
-        const needsVote = amt > c.approval_limit ? ` • يتجاوز حد ${c.approval_limit.toLocaleString()} دج (يحتاج تصويت > ${STATE.quorumPct}%)` : '';
+        const needsVote = amt > c.approval_limit ? ` • المبلغ كبير (أكثر من ${c.approval_limit.toLocaleString()} دج) فسيحتاج موافقة الأعضاء (أكثر من ${STATE.quorumPct}%)` : '';
         box.textContent = `ستصرف ${amt.toLocaleString()} دج من (${c.name})، ويبقى ${rem.toLocaleString()} دج${needsVote}.`;
       }
     } else if (kind === 'loan') {
@@ -1231,7 +1267,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
       const amt = Number(document.getElementById('loanAmount').value || 0);
       if (amt <= 0) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.textContent = `سلفة بقيمة ${amt.toLocaleString()} دج — يُعرض الطلب للتصويت (يتطلب تجاوز ${STATE.quorumPct}%).`;
+      box.textContent = `سلفة بقيمة ${amt.toLocaleString()} دج — ستحتاج موافقة الأعضاء (أكثر من ${STATE.quorumPct}%).`;
     }
   }
 
@@ -1493,13 +1529,13 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     if (req.req_type === 'CHILD_TO_PARENT_TRANSFER') {
       try {
         const p = JSON.parse(req.details || '{}');
-        return `تحويل للأصل: ${p.reason || ''}`;
+        return `نقل إلى الصنف الأصل: ${p.reason || ''}`;
       } catch (e) { return req.details; }
     }
     if (req.req_type === 'QUORUM_CHANGE') {
       try {
         const p = JSON.parse(req.details || '{}');
-        return `تعديل عتبة الموافقة إلى ${p.newPct || req.amount}% (يتطلب إجماع الكل)`;
+        return `تغيير النسبة المطلوبة للموافقة إلى ${p.newPct || req.amount}% (يحتاج موافقة الجميع)`;
       } catch (e) { return req.details; }
     }
     return req.details;
@@ -1515,7 +1551,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
 
   const CACHE_KEY = 'SANDOUQ_STATE_CACHE_v1';
   function cacheState(d) {
-    try { const c = Object.assign({}, d); delete c.sessionToken; localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {}
+    try { const c = Object.assign({}, d, { _savedAt: Date.now() }); delete c.sessionToken; localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {}
   }
   function readCachedState() {
     try { const r = localStorage.getItem(CACHE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; }
@@ -1565,6 +1601,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     SESSION_TOKEN = data.sessionToken || SESSION_TOKEN;
     if (SESSION_TOKEN) saveStoredToken(SESSION_TOKEN);
     STATE = data;
+    if (!SKIP_SYSTEM_NOTIFY) LAST_FULL_MS = Date.now();
     cacheState(data);
     loadUserFontScale();
     initReminderControls();
@@ -1633,8 +1670,10 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
       }
       setSyncing(true);
       try {
-        const data = await callApi('getDashboardData', { sessionToken: saved });
-        enterAppWithData(data);
+        const fresh = !!(STATE && cached && cached.version && cached._savedAt && (Date.now() - cached._savedAt) < 240000);
+        const data = await callApi('getDashboardData', { sessionToken: saved, sinceVersion: fresh ? cached.version : undefined });
+        if (!(data && data.unchanged)) enterAppWithData(data);
+        else LAST_FULL_MS = cached._savedAt;
       } catch (e) {
         const msg = (e && e.message) ? e.message : '';
         if (msg.indexOf('الجلسة') !== -1 || msg.indexOf('انتهت') !== -1 || msg.indexOf('نشط') !== -1) {
@@ -1659,20 +1698,26 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     if (document.body.classList.contains('sheet-open')) return;
     if (Date.now() - LAST_REFRESH_MS < minGapMs) return;
     LAST_REFRESH_MS = Date.now();
-    refreshData();
+    refreshData(true);
   }
   setInterval(() => autoRefresh(55000), 60000);
   document.addEventListener('visibilitychange', () => autoRefresh(20000));
 
-  async function refreshData() {
+  let LAST_FULL_MS = 0;
+  // soft = تحديث تلقائي هادئ: يسأل الخادم أولاً هل تغيّر شيء، ولا يحمّل البيانات إن لم يتغيّر
+  async function refreshData(soft) {
     if (!SESSION_TOKEN) return;
     try {
-      const data = await callApi('getDashboardData', { sessionToken: SESSION_TOKEN });
+      const canAsk = soft === true && STATE && STATE.version && (Date.now() - LAST_FULL_MS) < 240000;
+      const data = await callApi('getDashboardData', { sessionToken: SESSION_TOKEN, sinceVersion: canAsk ? STATE.version : undefined });
+      if (data && data.unchanged) return;
+      LAST_FULL_MS = Date.now();
       STATE = data;
       cacheState(data);
       renderApp();
     } catch (err) {
-      handleError(null, err);
+      const msg = (err && err.message) ? err.message : '';
+      if (soft !== true || /الجلسة|انتهت/.test(msg)) handleError(null, err);
     }
   }
 
@@ -1707,6 +1752,28 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     previewEl.value = `${pct}%`;
   }
 
+  // ===== عداد تبويب «الطلبات»: ما ينتظر قرارك فقط =====
+  const SEEN_NEEDS_KEY = 'SANDOUQ_SEEN_NEEDS_v1';
+  let SEEN_NEEDS = (function () { try { return new Set(JSON.parse(localStorage.getItem(SEEN_NEEDS_KEY) || '[]')); } catch (e) { return new Set(); } })();
+  function openOthersNeeds() {
+    return ((STATE && STATE.needs) || []).filter(n => ['OPEN', 'FUNDED'].indexOf(String(n.status).trim().toUpperCase()) !== -1 && String(n.user_id) !== String(STATE.user.id));
+  }
+  function updateRequestsBadge() {
+    const badge = document.getElementById('navPendingBadge');
+    if (!badge || !STATE) return;
+    const waiting = (STATE.approvals || []).filter(a => a.status === 'PENDING' && !a.user_approved).length;
+    const newNeeds = openOthersNeeds().filter(n => !SEEN_NEEDS.has(String(n.need_id))).length;
+    const total = waiting + newNeeds;
+    badge.textContent = String(total);
+    badge.classList.toggle('hidden', total === 0);
+  }
+  function markNeedsSeen() {
+    if (!STATE) return;
+    openOthersNeeds().forEach(n => SEEN_NEEDS.add(String(n.need_id)));
+    try { localStorage.setItem(SEEN_NEEDS_KEY, JSON.stringify(Array.from(SEEN_NEEDS).slice(-300))); } catch (e) {}
+    updateRequestsBadge();
+  }
+
   function switchTab(tabId, btn) {
     if (tabId === 'tabAdmin' && (!STATE || String(STATE.user.role).trim() !== 'admin')) return;
     document.querySelectorAll('.tab').forEach(t => t.classList.add('hidden'));
@@ -1714,6 +1781,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
     const targetBtn = btn || document.getElementById('navBtn_' + tabId);
     if (targetBtn) targetBtn.classList.add('active');
+    if (tabId === 'tabRequests') markNeedsSeen();
   }
 
   function prepareDepositForNeed(catId, amount, note) {
@@ -1729,13 +1797,13 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
       toggleTargetCat();
     }
     document.getElementById('contribAmount').value = amount > 0 ? amount : '';
-    document.getElementById('contribNotes').value = `تمويل طلب: ${note}`;
+    document.getElementById('contribNotes').value = `لتوفير مبلغ: ${note}`;
     updateActionPreview('deposit');
   }
 
   function prepareTransferForNeed(toCatId, amount, note) {
   if (!STATE || String(STATE.user.role).trim() !== 'admin') {
-    showToastModal('تحويل للتمويل', 'التحويل المباشر بين الأصناف من صلاحية المسؤول؛ يمكنك الإيداع مباشرة أو طلب التحويل من الإدارة.');
+    showToastModal('نقل من صنف آخر', 'نقل المبلغ بين الأصناف يقوم به المسؤول فقط. يمكنك إيداع المبلغ مباشرة، أو اطلب من المسؤول نقله.');
     return;
   }
   switchTab('tabAdmin');
@@ -1744,7 +1812,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
   const toSel = document.getElementById('transTo');
   if (toCatId && Array.from(toSel.options).some(o => o.value === toCatId)) toSel.value = toCatId;
   document.getElementById('transAmount').value = amount > 0 ? amount : '';
-  document.getElementById('transReason').value = `تمويل طلب: ${note}`;
+  document.getElementById('transReason').value = `لتوفير مبلغ: ${note}`;
   card.scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -1782,16 +1850,16 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     box.style.background = '#f8fafc';
     const tMap = {
       'LOAN': 'سلفة',
-      'QUORUM_CHANGE': 'تعديل نسبة الموافقة',
-      'CHILD_TO_PARENT_TRANSFER': 'تحويل إلى الصنف الأصل',
+      'QUORUM_CHANGE': 'تغيير النسبة المطلوبة',
+      'CHILD_TO_PARENT_TRANSFER': 'نقل إلى الصنف الأصل',
       'CATEGORY_SUGGESTION': 'اقتراح صنف جديد',
       'EXPENSE': 'صرف'
     };
     const tLabel = tMap[a.req_type] || 'طلب';
     addText(box, 'span', tLabel, 'badge');
     const progLabel = a.is_unanimous
-      ? `يتطلب موافقة الجميع — وافق ${a.approved_count} من ${a.required_count}`
-      : `وافق ${a.approved_count} من ${a.required_count} • الوزن ${a.approved_weight_pct}٪ (المطلوب أكثر من ${a.target_pct}٪)`;
+      ? `يحتاج موافقة الجميع — وافق ${a.approved_count} من ${a.required_count}`
+      : `وافق ${a.approved_count} من ${a.required_count} • قوة الأصوات الموافقة ${a.approved_weight_pct}٪ والمطلوب أكثر من ${a.target_pct}٪`;
     addText(box, 'span', progLabel, 'badge badge-res');
     const amtText = (a.req_type === 'QUORUM_CHANGE')
       ? `${a.amount}%`
@@ -1815,6 +1883,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
           reason: '',
           requestId: makeReqId()
         });
+        a.user_approved = true; updateRequestsBadge();
         showToastModal('الموافقة', res.message);
         refreshData();
       } catch (err) {
@@ -1834,6 +1903,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
             reason,
             requestId: makeReqId()
           });
+          a.user_approved = true; updateRequestsBadge();
           showToastModal('تم الرفض', res.message);
           refreshData();
         } catch (err) {
@@ -1866,6 +1936,110 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
       };
     }
     return box;
+  }
+
+
+  // ===== إدارة الأعضاء =====
+  function openFormSheet(title, build) {
+    document.getElementById('promptSheetTitle').textContent = title;
+    const body = document.getElementById('promptSheetBody');
+    clearEl(body);
+    build(body);
+    openSheet('sheetPrompt');
+  }
+  async function memberAction(action, payload, title) {
+    try {
+      const res = await callApi('adminAction', { sessionToken: SESSION_TOKEN, action, payload, requestId: makeReqId() });
+      closeSheet('sheetPrompt');
+      showToastModal(title || 'الأعضاء', res.message);
+      refreshData();
+    } catch (err) {
+      showSheetError(err);
+    }
+  }
+  function showSheetError(err) {
+    const body = document.getElementById('promptSheetBody');
+    let box = document.getElementById('memberSheetErr');
+    if (!box) { box = document.createElement('div'); box.id = 'memberSheetErr'; box.style.cssText = 'color:#b91c1c; font-weight:700; margin-top:8px; line-height:1.7;'; body.appendChild(box); }
+    box.textContent = (err && err.message) ? err.message : String(err);
+  }
+  function twoButtons(body, okText, okClass, onOk) {
+    const grid = document.createElement('div'); grid.className = 'grid-2'; grid.style.marginTop = '10px';
+    const bOk = addText(grid, 'button', okText, okClass || ''); bOk.type = 'button';
+    const bNo = addText(grid, 'button', 'تراجع', 'ghost'); bNo.type = 'button';
+    bOk.onclick = async () => { bOk.disabled = true; try { await onOk(); } finally { bOk.disabled = false; } };
+    bNo.onclick = () => closeSheet('sheetPrompt');
+    body.appendChild(grid);
+  }
+  function renderAdminMembers() {
+    const box = document.getElementById('adminMembersList');
+    if (!box) return;
+    clearEl(box);
+    const list = (STATE && STATE.members) || [];
+    if (!list.length) { addText(box, 'p', 'لا يوجد أعضاء').style.color = '#64748b'; return; }
+    const meId = String(STATE.user.id);
+    list.forEach(m => {
+      const isMe = String(m.user_id) === meId;
+      const row = document.createElement('div'); row.className = 'member-card' + (m.active ? '' : ' off');
+      const head = document.createElement('div'); head.className = 'member-head';
+      const nm = document.createElement('div');
+      addText(nm, 'strong', m.name + (isMe ? ' (أنت)' : ''));
+      addText(nm, 'span', m.role === 'admin' ? 'مسؤول' : 'عضو', 'badge');
+      addText(nm, 'span', m.active ? 'نشط' : 'معطّل', m.active ? 'badge badge-ok' : 'badge badge-off');
+      head.appendChild(nm); row.appendChild(head);
+      const em = addText(row, 'div', m.email, 'member-email'); em.dir = 'ltr';
+      addText(row, 'div', `قوة صوته ${m.weight_pct}% • أودع ${Number(m.deposits_total || 0).toLocaleString()} دج`, 'cat-meta');
+      const act = document.createElement('div'); act.className = 'cat-actions';
+      const mk = (txt, cls, fn) => { const b = addText(act, 'button', txt, cls); b.type = 'button'; b.onclick = fn; };
+      mk('تعديل', 'secondary btn-sm', () => openMemberEdit(m));
+      if (!isMe) {
+        if (m.active) mk('تعطيل', 'ghost btn-sm', () => confirmMemberDisable(m));
+        else mk('تفعيل', 'secondary btn-sm', () => memberAction('SET_USER_ACTIVE', { userId: m.user_id, active: true }, 'العضو'));
+        mk('دمج', 'secondary btn-sm', () => openMemberMerge(m));
+        mk('حذف', 'danger btn-sm', () => confirmMemberDelete(m));
+      }
+      row.appendChild(act);
+      box.appendChild(row);
+    });
+  }
+  function openMemberEdit(m) {
+    const isMe = String(m.user_id) === String(STATE.user.id);
+    openFormSheet('تعديل: ' + m.name, body => {
+      addText(body, 'label', 'الاسم');
+      const iName = document.createElement('input'); iName.type = 'text'; iName.value = m.name; body.appendChild(iName);
+      addText(body, 'label', 'البريد الإلكتروني');
+      const iMail = document.createElement('input'); iMail.type = 'email'; iMail.value = m.email; iMail.dir = 'ltr'; iMail.autocapitalize = 'off'; body.appendChild(iMail);
+      addText(body, 'label', 'الدور');
+      const sel = document.createElement('select');
+      [['member', 'عضو'], ['admin', 'مسؤول']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); });
+      sel.value = m.role === 'admin' ? 'admin' : 'member'; sel.disabled = isMe; body.appendChild(sel);
+      if (isMe) addText(body, 'div', 'لا يمكنك تغيير دورك أنت.', 'help-hint');
+      twoButtons(body, 'حفظ', '', () => memberAction('UPDATE_USER', { userId: m.user_id, name: iName.value.trim(), email: iMail.value.trim(), role: sel.value }, 'العضو'));
+    });
+  }
+  function confirmMemberDisable(m) {
+    openFormSheet('تعطيل الحساب', body => {
+      addText(body, 'p', `سيتعطل حساب «${m.name}»: لن يستطيع الدخول، ولن يُحسب في التصويت. تبقى كل عملياته محفوظة ويمكنك تفعيله لاحقاً.`, 'help-text');
+      twoButtons(body, 'تعطيل الحساب', 'warn', () => memberAction('SET_USER_ACTIVE', { userId: m.user_id, active: false }, 'العضو'));
+    });
+  }
+  function openMemberMerge(m) {
+    openFormSheet('دمج حساب مكرر', body => {
+      addText(body, 'p', `ستُنقل كل إيداعات «${m.name}» وطلباته وسجلاته إلى الحساب الذي تختاره، ثم يُحذف حساب «${m.name}». استعمل هذا إذا سجّل الشخص بحسابين.`, 'help-text');
+      addText(body, 'label', 'انقل كل شيء إلى الحساب:');
+      const sel = document.createElement('select');
+      (STATE.members || []).filter(x => String(x.user_id) !== String(m.user_id)).forEach(x => {
+        const o = document.createElement('option'); o.value = x.user_id; o.textContent = `${x.name} — ${x.email}`; sel.appendChild(o);
+      });
+      body.appendChild(sel);
+      twoButtons(body, 'دمج وحذف الحساب المكرر', 'danger', () => memberAction('MERGE_USERS', { fromId: m.user_id, intoId: sel.value }, 'الدمج'));
+    });
+  }
+  function confirmMemberDelete(m) {
+    openFormSheet('حذف الحساب', body => {
+      addText(body, 'p', `سيُحذف حساب «${m.name}» نهائياً. لا يمكن الحذف إلا إذا لم تكن له أي عمليات. وإن كانت له عمليات فاستعمل «دمج» أو «تعطيل».`, 'help-text');
+      twoButtons(body, 'احذف الحساب', 'danger', () => memberAction('DELETE_USER', { userId: m.user_id }, 'العضو'));
+    });
   }
 
   function openReasonSheet(title, label, onConfirm) {
@@ -1907,9 +2081,9 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     }
 
     if (SHOW_CAT_DETAILS) {
-      const capLabel = (c.cap !== null) ? ('سقف ' + Number(c.cap).toLocaleString()) : 'بلا سقف';
-      const distLabel = isChild ? 'فرع' : `${Number(c.percentage || 0)} ن (${sharePct}%)`;
-      addText(left, 'span', `${distLabel} • ${capLabel} • حد ${Number(c.approval_limit).toLocaleString()}`, 'badge');
+      const capLabel = (c.cap !== null) ? ('أعلى رصيد ' + Number(c.cap).toLocaleString()) : 'بلا حد أقصى';
+      const distLabel = isChild ? 'فرع' : `حصة ${sharePct}%`;
+      addText(left, 'span', `${distLabel} • ${capLabel} • فوق ${Number(c.approval_limit).toLocaleString()} دج يحتاج موافقة`, 'badge');
     }
     if (SHOW_CAT_DETAILS && c.last_note) {
       addText(left, 'div', `آخر حركة: ${c.last_note}`, 'cat-note');
@@ -1961,10 +2135,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     const pendingReqs = (STATE.approvals || []).filter(a => a.status === 'PENDING');
     const reservedReqs = (STATE.approvals || []).filter(a => a.status === 'RESERVED');
     const navBadge = document.getElementById('navPendingBadge');
-    const openNeedsCount = (STATE.needs || []).filter(n => n.status === 'OPEN' || n.status === 'FUNDED').length;
-    const navCount = pendingReqs.length + openNeedsCount;
-    navBadge.textContent = String(navCount);
-    navBadge.classList.toggle('hidden', navCount === 0);
+    updateRequestsBadge();
 
     const myWaiting = pendingReqs.filter(a => !a.user_approved);
     const homeAppCard = document.getElementById('homeApprovalsCard');
@@ -2135,7 +2306,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     clearEl(commitDiv);
     const openCommits = (STATE.commitments || []).filter(cm => cm.status === 'OPEN');
     if (!openCommits.length) {
-      addText(commitDiv, 'p', 'لا توجد إيداعات مؤجلة').style.color = '#64748b';
+      addText(commitDiv, 'p', 'لا توجد وعود إيداع').style.color = '#64748b';
     } else {
       openCommits.forEach(cm => {
         const box = document.createElement('div');
@@ -2147,7 +2318,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
         if (cm.notes) addText(box, 'div', cm.notes);
         const btnGrid = document.createElement('div');
         btnGrid.className = 'grid-2';
-        const bConvert = addText(btnGrid, 'button', 'تحويل لمباشر');
+        const bConvert = addText(btnGrid, 'button', 'أودعتُ الآن');
         const bCancel = addText(btnGrid, 'button', 'إلغاء', 'danger');
         bConvert.onclick = async () => {
           bConvert.disabled = true; bCancel.disabled = true;
@@ -2219,18 +2390,18 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     const CLOSED_NEED = ['CONVERTED', 'CANCELLED', 'CANCELED', 'COMPLETED', 'DONE'];
     const activeNeeds = (STATE.needs || []).filter(n => CLOSED_NEED.indexOf(n.status) === -1);
     if (STATE.needs_error) {
-      const er = addText(needsDiv, 'p', 'تعذّر تحميل طلبات التوفير من الخادم: ' + STATE.needs_error);
+      const er = addText(needsDiv, 'p', 'تعذّر تحميل المبالغ المطلوبة من الخادم: ' + STATE.needs_error);
       er.style.cssText = 'color:#b91c1c; font-weight:700;';
     }
     if (!activeNeeds.length) {
-      addText(needsDiv, 'p', 'لا توجد طلبات توفير قائمة').style.color = '#64748b';
+      addText(needsDiv, 'p', 'لا توجد مبالغ مطلوبة الآن').style.color = '#64748b';
     } else {
       activeNeeds.forEach(n => {
         const box = document.createElement('div');
         box.id = 'need_' + n.need_id;
         box.className = 'card';
         box.style.background = '#f8fafc';
-        const stLabels = { FUNDED: 'متوفر', PENDING: 'بانتظار الموافقة', RESERVED: 'محجوز', OPEN: 'قيد التوفير' };
+        const stLabels = { FUNDED: 'المبلغ متوفر', PENDING: 'بانتظار الموافقة', RESERVED: 'محجوز', OPEN: 'بانتظار الإيداع' };
         const stClass = n.status === 'FUNDED' ? 'badge badge-ok' : 'badge badge-res';
         addText(box, 'span', stLabels[n.status] || n.status, stClass);
         addText(box, 'span', `${n.user_name} • ${n.cat_name || 'عام'}`, 'badge');
@@ -2252,15 +2423,15 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
         if ((n.status === 'OPEN' || n.status === 'FUNDED') && !canClaimNow) {
           const fundGrid = document.createElement('div');
           fundGrid.className = 'grid-2';
-          const bDep = addText(fundGrid, 'button', 'إيداع للتمويل');
+          const bDep = addText(fundGrid, 'button', 'أودِع المبلغ');
           bDep.onclick = () => prepareDepositForNeed(n.cat_id, shortfall || needAmt, n.note);
-          const bTr = addText(fundGrid, 'button', 'تحويل للتمويل', 'secondary');
+          const bTr = addText(fundGrid, 'button', 'نقل من صنف آخر', 'secondary');
           bTr.onclick = () => prepareTransferForNeed(n.cat_id, shortfall || needAmt, n.note);
           box.appendChild(fundGrid);
         }
 
         if ((n.user_id === STATE.user.id || isAdmin) && (n.status === 'FUNDED' || n.status === 'OPEN')) {
-          const bClaim = addText(box, 'button', 'صرف الطلب', 'ok');
+          const bClaim = addText(box, 'button', 'اصرف المبلغ', 'ok');
           bClaim.onclick = () => openClaimNeedSheet(n);
         }
         needsDiv.appendChild(box);
@@ -2286,9 +2457,9 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
         addText(info, 'strong', `المستفيد: ${l.borrower_name}`);
         if (l.created_by) addText(info, 'span', ` • أنشأها: ${l.created_by}`, 'badge');
         if (l.notes) addText(info, 'div', l.notes).style.cssText = 'color:#475569; margin-top:2px;';
-        const statsLine = `أصل السلفة: ${Number(l.amount).toLocaleString()} • المرجَع: ${Number(l.repaid_amount || 0).toLocaleString()} • المتبقي: ${Number(l.remaining_amount).toLocaleString()} دج`;
+        const statsLine = `قيمة السلفة: ${Number(l.amount).toLocaleString()} • المسدَّد: ${Number(l.repaid_amount || 0).toLocaleString()} • المتبقي: ${Number(l.remaining_amount).toLocaleString()} دج`;
         addText(info, 'div', statsLine).style.cssText = 'font-weight:700; color:#0f766e; margin-top:3px;';
-        const btn = addText(item, 'button', 'إرجاع دفعة');
+        const btn = addText(item, 'button', 'تسديد دفعة');
         btn.style.cssText = 'width:auto; padding:7px 12px; margin:0;';
         btn.onclick = () => openRepayLoanSheet(l.loan_id, l.borrower_name, l.remaining_amount);
         item.insertBefore(info, btn);
@@ -2299,7 +2470,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
     const repFeed = document.getElementById('repaymentsFeed');
     clearEl(repFeed);
     if (!STATE.loanRepayments.length) {
-      addText(repFeed, 'p', 'لا يوجد إرجاع مسجل').style.color = '#64748b';
+      addText(repFeed, 'p', 'لا يوجد تسديد مسجل').style.color = '#64748b';
     } else {
       STATE.loanRepayments.slice(0, 30).forEach(r => {
         const row = document.createElement('div');
@@ -2325,6 +2496,7 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
         wList.appendChild(row);
       });
 
+      renderAdminMembers();
       const reqListDiv = document.getElementById('adminUserRequestsList');
       clearEl(reqListDiv);
       const pendingUsers = STATE.userRequests || [];
@@ -2385,10 +2557,10 @@ addText(acc, 'span', isAdminUser() ? 'مسؤول' : 'عضو', isAdminUser() ? 'b
       const roots = STATE.categories.filter(c => !c.parent_id || !catById[c.parent_id]);
       const fmt = v => Number(v || 0).toLocaleString();
       const metaLine = (c, withShare) => {
-        const capTxt = (c.cap !== null && c.cap !== undefined) ? fmt(c.cap) : 'بلا سقف';
+        const capTxt = (c.cap !== null && c.cap !== undefined) ? fmt(c.cap) : 'بلا حد أقصى';
         const bits = [];
-        if (withShare) bits.push(`${Number(c.percentage || 0)} ن (${getRelativeSharePct(c)}%)`);
-        bits.push(`سقف ${capTxt}`, `حد الموافقة ${fmt(c.approval_limit)}`);
+        if (withShare) bits.push(`حصة ${getRelativeSharePct(c)}%`);
+        bits.push(`أعلى رصيد ${capTxt}`, `فوق ${fmt(c.approval_limit)} دج يحتاج موافقة`);
         return bits.join(' • ');
       };
       const stateLine = c => `متاح ${fmt(c.available)} دج` + (Number(c.reserved || 0) > 0 ? ` • محجوز ${fmt(c.reserved)} دج` : '');
@@ -2431,7 +2603,7 @@ roots.forEach(root => {
   const head = document.createElement('div'); head.className = 'cat-block-head';
   const nm = document.createElement('div');
   addText(nm, 'span', root.name, 'nm');
-  if (root.cat_id === 'SURPLUS') addText(nm, 'span', 'تجميع الفائض', 'badge');
+  if (root.cat_id === 'SURPLUS') addText(nm, 'span', 'رصيد زائد', 'badge');
   else addText(nm, 'span', root.active ? 'نشط' : 'معطّل', root.active ? 'badge badge-ok' : 'badge badge-off');
   head.appendChild(nm); block.appendChild(head);
   if (root.description) addText(block, 'div', root.description, 'cat-meta');
@@ -2478,7 +2650,7 @@ roots.forEach(root => {
           addText(box, 'div', formatRequestSummary(a));
           const btnGrid = document.createElement('div'); btnGrid.className = 'grid-2';
           addText(btnGrid, 'button', 'تأكيد الصرف').onclick = () => reviewReservedReq(a.req_id, 'CONFIRM_RESERVED');
-          addText(btnGrid, 'button', 'تحرير الحجز', 'danger').onclick = () => reviewReservedReq(a.req_id, 'RELEASE_RESERVED');
+          addText(btnGrid, 'button', 'إلغاء الحجز', 'danger').onclick = () => reviewReservedReq(a.req_id, 'RELEASE_RESERVED');
           box.appendChild(btnGrid); admResDiv.appendChild(box);
         });
       }
@@ -2489,7 +2661,7 @@ roots.forEach(root => {
   function openClaimNeedSheet(need) {
     const activeExpCats = (STATE.categories || []).filter(c => c.active && c.cat_id !== 'SURPLUS');
     if (!activeExpCats.length) { showToastModal('تنبيه', 'لا يوجد صنف نشط'); return; }
-    document.getElementById('promptSheetTitle').textContent = `صرف طلب توفير (${Number(need.amount).toLocaleString()} دج)`;
+    document.getElementById('promptSheetTitle').textContent = `صرف المبلغ المطلوب (${Number(need.amount).toLocaleString()} دج)`;
     const body = document.getElementById('promptSheetBody');
     clearEl(body);
     addText(body, 'div', need.note).style.marginBottom = '6px';
@@ -2513,7 +2685,7 @@ roots.forEach(root => {
           requestId: makeReqId()
         });
         closeSheet('sheetPrompt');
-        showToastModal('طلب التوفير', res.message);
+        showToastModal('طلب المبلغ', res.message);
         refreshData();
       } catch (err) {
         bGo.disabled = false;
@@ -2524,7 +2696,7 @@ roots.forEach(root => {
   }
 
   function openRepayLoanSheet(loanId, borrowerName, maxAmt) {
-    document.getElementById('promptSheetTitle').textContent = `إرجاع دفعة من سلفة: ${borrowerName}`;
+    document.getElementById('promptSheetTitle').textContent = `تسديد دفعة من سلفة: ${borrowerName}`;
     const body = document.getElementById('promptSheetBody');
     clearEl(body);
     addText(body, 'div', `المتبقي حالياً: ${Number(maxAmt).toLocaleString()} دج`).style.cssText = 'color:#0f766e; font-weight:700;';
@@ -2533,7 +2705,7 @@ roots.forEach(root => {
     const inpNote = document.createElement('input');
     inpNote.type = 'text'; inpNote.placeholder = 'ملاحظة (اختياري)';
     body.appendChild(inpAmt); body.appendChild(inpNote);
-    const bPay = addText(body, 'button', 'تأكيد الإرجاع', 'ok');
+    const bPay = addText(body, 'button', 'تأكيد التسديد', 'ok');
     bPay.onclick = async () => {
       const amt = Number(inpAmt.value);
       if (!amt || amt <= 0) { showToastModal('تنبيه', 'أدخل مبلغاً صحيحاً'); return; }
@@ -2604,13 +2776,13 @@ roots.forEach(root => {
       title = 'تعديل: ' + c.name;
       const hasKids = (STATE.categories || []).some(x => x.parent_id === c.cat_id);
       if (hasKids) { parentSel.disabled = true; hint.textContent = 'لهذا الصنف فروع، فلا يمكن جعله فرعاً.'; }
-      else hint.textContent = 'اتركه «بلا أصل» لصنف رئيسي، أو اختر صنفاً ليكون هذا فرعاً تحته.';
+      else hint.textContent = 'اتركه «بلا أصل» إذا كان صنفاً رئيسياً، أو اختر صنفاً رئيسياً ليكون هذا فرعاً تابعاً له.';
     } else if (mode === 'child') {
       parentSel.value = parentId || '';
       const par = (STATE.categories || []).find(x => x.cat_id === parentId);
       title = 'فرع جديد' + (par ? ' في: ' + par.name : '');
-      hint.textContent = 'الفروع تأخذ رصيدها بالتحويل أو الإيداع المباشر، ولا تدخل في التوزيع التلقائي.';
-    } else hint.textContent = 'اتركه «بلا أصل» لصنف رئيسي، أو اختر صنفاً ليكون هذا فرعاً تحته.';
+      hint.textContent = 'الفرع يأخذ رصيده بالنقل من صنف آخر أو بإيداع مباشر فيه، ولا يدخل في التقسيم التلقائي.';
+    } else hint.textContent = 'اتركه «بلا أصل» إذا كان صنفاً رئيسياً، أو اختر صنفاً رئيسياً ليكون هذا فرعاً تابعاً له.';
     document.getElementById('catFormTitle').textContent = title;
     const wrap = document.getElementById('catFormWrap');
     wrap.classList.remove('hidden');
@@ -2805,7 +2977,7 @@ roots.forEach(root => {
         document.getElementById('contribAmount').value = '';
         document.getElementById('contribNotes').value = '';
         closeSheet('sheetAction');
-        showToastModal('الإيداع المؤجل', res.message);
+        showToastModal('وعد الإيداع', res.message);
         refreshData();
       } else {
         const res = await callApi('addContribution', {
@@ -2856,7 +3028,7 @@ roots.forEach(root => {
         document.getElementById('expAmount').value = '';
         document.getElementById('expDesc').value = '';
         closeSheet('sheetAction');
-        showToastModal('طلب التوفير', res.message);
+        showToastModal('طلب المبلغ', res.message);
         await refreshData();
         switchTab('tabRequests');
         const nl = document.getElementById('needsList');
@@ -2940,7 +3112,7 @@ roots.forEach(root => {
   }
 
   function runAdminTool(action) {
-    openReasonSheet('تأكيد التوزيع', 'اكتب كلمة (نعم) للتأكيد:', async val => {
+    openReasonSheet('تأكيد التقسيم', 'اكتب كلمة (نعم) للتأكيد:', async val => {
       if (val !== 'نعم') return;
       try {
         const res = await callApi('adminAction', {
@@ -2959,7 +3131,7 @@ roots.forEach(root => {
 
   function reviewReservedReq(reqId, action) {
     if (action === 'RELEASE_RESERVED') {
-      openReasonSheet('تحرير الحجز', 'سبب تحرير المبلغ المحجوز:', async reason => {
+      openReasonSheet('إلغاء الحجز', 'سبب إلغاء الحجز:', async reason => {
         try {
           const res = await callApi('adminAction', {
             sessionToken: SESSION_TOKEN,
